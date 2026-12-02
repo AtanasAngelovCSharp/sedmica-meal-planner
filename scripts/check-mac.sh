@@ -49,7 +49,33 @@ else
   warn "няма ключ за подписване в Maui/ (нужен само за Release билд за Google Play)"
 fi
 
-# 6. Git
+# 6. Xcode (нужен за iOS)
+if xcx=$(xcodebuild -version 2>/dev/null | head -1) && [ -n "$xcx" ]; then
+  pass "$xcx ($(xcode-select -p 2>/dev/null))"
+  if xcodebuild -license check >/dev/null 2>&1; then
+    pass "лицензът на Xcode е приет"
+  else
+    fail "лицензът на Xcode (sudo xcodebuild -license accept)"
+  fi
+else
+  fail "Xcode (инсталирай от Mac App Store, после sudo xcode-select -s /Applications/Xcode.app/Contents/Developer)"
+fi
+
+# 7. MAUI за iOS
+if dotnet workload list 2>/dev/null | grep -q "maui-ios"; then
+  pass "workload maui-ios"
+else
+  fail "workload maui-ios (dotnet workload install maui-ios)"
+fi
+
+# 8. iOS симулатор
+if xcrun simctl list runtimes 2>/dev/null | grep -q "^iOS"; then
+  pass "iOS симулатор: $(xcrun simctl list runtimes 2>/dev/null | grep '^iOS' | head -1 | cut -d' ' -f1-2)"
+else
+  warn "няма iOS симулатор (Xcode > Settings > Components)"
+fi
+
+# 9. Git
 if git rev-parse --git-dir >/dev/null 2>&1; then
   pass "git репо, клон $(git branch --show-current)"
   if [ -n "$(git status --porcelain)" ]; then
