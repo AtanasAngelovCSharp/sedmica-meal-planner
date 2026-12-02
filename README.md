@@ -16,7 +16,10 @@
 
 ```bash
 # 1. Инструменти (еднократно)
-brew install --cask dotnet-sdk          # .NET 9 SDK, проверка: dotnet --version  (трябва 9.x)
+# .NET 9 SDK (НЕ най-новия, проектът е за 9). Свали го от https://dotnet.microsoft.com/download/dotnet/9.0
+# или с официалния скрипт (слага го в ~/.dotnet, без да пипа други версии):
+#   curl -sSL https://dot.net/v1/dotnet-install.sh | bash -s -- --channel 9.0
+# После добави ~/.dotnet в PATH (виж "Постоянни променливи" по-долу). Проверка: dotnet --version (трябва 9.x)
 brew install --cask temurin@17          # JDK 17
 brew install --cask android-commandlinetools   # или инсталирай Android Studio
 dotnet workload install maui-android
@@ -42,6 +45,24 @@ dotnet build Maui/MealApp.Maui.csproj -f net9.0-android36.0
 - Не е нужен Xcode. Проектът се билдва само за Android (`net9.0-android36.0`).
 - На Apple Silicon Mac Android емулаторът върви с arm64 образ. Реален телефон по USB е по-лесен (виж 3.2).
 - Debug билдът не изисква ключ за подписване.
+- Файлът `global.json` в корена на репото фиксира .NET 9. Ако на машината има и по-нов SDK (например 11), в папката на репото `dotnet` пак ще ползва 9, стига 9 да е инсталиран.
+
+### Постоянни променливи (еднократно)
+За да не се задават наново във всеки прозорец, добави ги в `~/.zshrc` (при ръчно писане внимавай да не изпуснеш знака `$`):
+
+```bash
+echo 'export DOTNET_ROOT="$HOME/.dotnet"' >> ~/.zshrc
+echo 'export PATH=~/.dotnet:$PATH' >> ~/.zshrc
+echo 'export ANDROID_HOME=~/Library/Android/sdk' >> ~/.zshrc
+echo 'export JAVA_HOME=$(/usr/libexec/java_home -v 17)' >> ~/.zshrc
+```
+Първите два реда са нужни само ако си инсталирал .NET 9 със скрипта (в `~/.dotnet`). После отвори нов прозорец на Terminal.
+
+### Проверка, че всичко е готово
+```bash
+bash scripts/check-mac.sh
+```
+Скриптът само чете и показва какво липсва: .NET 9, MAUI workload, Java 17, Android SDK платформа 36, ключа за подписване и състоянието на git.
 
 ---
 
