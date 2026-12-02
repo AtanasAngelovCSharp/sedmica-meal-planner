@@ -103,7 +103,13 @@ public class AppState
     public string? SubscriptionStatus { get; private set; }
     public DateTimeOffset? TrialEndsAt { get; private set; }
 
+    // Master switch for the subscription paywall. While false, every household
+    // has full access and PaywallScreen is never shown (checked in Home.razor
+    // via HasAccess). Flip to true to restore the 30-day trial + paid gate.
+    public const bool PaywallEnabled = false;
+
     public bool HasAccess =>
+        !PaywallEnabled ||
         !CurrentHouseholdId.HasValue ||
         SubscriptionStatus is null ||
         SubscriptionStatus == "active" ||
