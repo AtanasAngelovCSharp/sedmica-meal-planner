@@ -26,6 +26,28 @@
         <a class="dismiss">🗙</a>
     </div>
 
+    <script>
+        // iOS only: WKWebView ignores links that ask for a new window
+        // (target="_blank"), so e.g. the privacy policy link did nothing.
+        // Turn them into a normal navigation to a public https URL; the
+        // BlazorWebView then opens external URLs in Safari.
+        (function () {
+            var publicPages = {
+                'privacy.html': 'https://atanasangelovcsharp.github.io/sedmica-meal-planner/privacy.html'
+            };
+            document.addEventListener('click', function (e) {
+                var a = e.target && e.target.closest ? e.target.closest('a[target="_blank"]') : null;
+                if (!a) return;
+                var href = a.getAttribute('href') || '';
+                var page = href.split('/').pop();
+                var url = publicPages[page] || (/^https?:\/\//i.test(href) ? href : null);
+                if (!url) return;
+                e.preventDefault();
+                e.stopPropagation();
+                window.location.href = url;
+            }, true);
+        })();
+    </script>
     <script src="_content/MealApp.Shared/js/interop.js"></script>
     <script src="_framework/blazor.webview.js" autostart="false"></script>
 

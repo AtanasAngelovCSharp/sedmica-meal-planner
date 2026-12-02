@@ -1,0 +1,3 @@
+"CFBundleDisplayName" = "Седмица";
+"NSCameraUsageDescription" = "Седмица използва камерата, за да снимаш ястие за рецептата си.";
+"NSPhotoLibraryUsageDescription" = "Седмица използва снимките ти, за да добавиш снимка на ястие към рецептата си.";
