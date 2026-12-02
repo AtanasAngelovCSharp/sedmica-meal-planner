@@ -32,10 +32,14 @@
         // Turn them into a normal navigation to a public https URL; the
         // BlazorWebView then opens external URLs in Safari.
         (function () {
-            var publicPages = {
-                'privacy.html': 'https://atanasangelovcsharp.github.io/sedmica-meal-planner/privacy.html'
-            };
+            var site = 'https://atanasangelovcsharp.github.io/sedmica-meal-planner/';
             document.addEventListener('click', function (e) {
+                var lang = null;
+                try { lang = window.localStorage.getItem('appLanguage'); } catch (err) { }
+                var publicPages = {
+                    // Bulgarian policy for a Bulgarian UI, English for every other language.
+                    'privacy.html': site + (lang && lang !== 'bg' ? 'privacy-en.html' : 'privacy.html')
+                };
                 var a = e.target && e.target.closest ? e.target.closest('a[target="_blank"]') : null;
                 if (!a) return;
                 var href = a.getAttribute('href') || '';
