@@ -1,0 +1,61 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+    <!-- iOS (App Store) version of Sedmica. Built only on the Mac, with .NET 10
+         (see Apple/global.json). It is a separate shell from Maui/ (Android),
+         but uses the same screens and logic from Shared/.
+         The shell files here (App, MainPage, MauiProgram, wwwroot, Resources)
+         were copied from Maui/; if they change there, update them here too. -->
+
+    <PropertyGroup>
+        <TargetFramework>net10.0-ios</TargetFramework>
+
+        <OutputType>Exe</OutputType>
+        <!-- Same names as Maui/ so the copied files (namespaces, the
+             MealApp.Maui.styles.css link in index.html) work unchanged. -->
+        <RootNamespace>MealApp.Maui</RootNamespace>
+        <AssemblyName>MealApp.Maui</AssemblyName>
+        <UseMaui>true</UseMaui>
+        <SingleProject>true</SingleProject>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <EnableDefaultCssItems>false</EnableDefaultCssItems>
+        <Nullable>enable</Nullable>
+
+        <!-- Display name -->
+        <ApplicationTitle>Седмица</ApplicationTitle>
+
+        <!-- App Identifier (same as Android) -->
+        <ApplicationId>com.sedmica.mealapp</ApplicationId>
+
+        <!-- Versions. ApplicationVersion is shared with Android: before any
+             store upload take a number higher than the highest one used so far
+             on either platform (see CLAUDE.md). -->
+        <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+        <ApplicationVersion>4</ApplicationVersion>
+
+        <SupportedOSPlatformVersion>15.0</SupportedOSPlatformVersion>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <!-- App Icon -->
+        <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#FAF6EC" />
+
+        <!-- Splash Screen -->
+        <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#FAF6EC" BaseSize="200,200" />
+
+        <!-- Custom Fonts -->
+        <MauiFont Include="Resources\Fonts\*" />
+
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+        <PackageReference Include="Microsoft.AspNetCore.Components.WebView.Maui" Version="$(MauiVersion)" />
+        <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.0" />
+        <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.0" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Shared\MealApp.Shared.csproj" />
+    </ItemGroup>
+
+</Project>

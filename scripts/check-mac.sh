@@ -61,11 +61,16 @@ else
   fail "Xcode (инсталирай от Mac App Store, после sudo xcode-select -s /Applications/Xcode.app/Contents/Developer)"
 fi
 
-# 7. MAUI за iOS
-if dotnet workload list 2>/dev/null | grep -q "maui-ios"; then
-  pass "workload maui-ios"
+# 7. .NET 10 и MAUI за iOS (iOS проектът е в Apple/ и ползва .NET 10, виж Apple/global.json)
+v10=$(cd Apple && dotnet --version 2>/dev/null)
+case "$v10" in
+  10.*) pass ".NET SDK $v10 за Apple/" ;;
+  *)    fail ".NET 10 SDK за Apple/ (сега: ${v10:-няма}). Виж IOS_PLAN.md, Стъпка A" ;;
+esac
+if (cd Apple && dotnet workload list 2>/dev/null) | grep -q "maui-ios"; then
+  pass "workload maui-ios за .NET 10"
 else
-  fail "workload maui-ios (dotnet workload install maui-ios)"
+  fail "workload maui-ios за .NET 10 (cd ~ и после dotnet workload install maui-ios)"
 fi
 
 # 8. iOS симулатор
