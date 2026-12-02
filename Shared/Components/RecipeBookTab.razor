@@ -29,7 +29,7 @@
           {
             <div class="favorite-tile-photo-placeholder" aria-hidden="true">🍽</div>
           }
-          <div class="favorite-tile-name">@n</div>
+          <div class="favorite-tile-name">@L.RecipeName(n)</div>
         </button>
       }
     </div>
@@ -119,7 +119,7 @@
 @if (_shareCode != null)
 {
   <div class="share-banner">
-    <span>@L.T("recipebook.shareCodeLabelFormat", _shareRecipeName ?? "") <span class="code">@_shareCode</span></span>
+    <span>@L.T("recipebook.shareCodeLabelFormat", L.RecipeName(_shareRecipeName ?? "")) <span class="code">@_shareCode</span></span>
     <div style="display:flex; gap:8px; align-items:center;">
       <button class="copy-btn" @onclick="CopyShareCode">@L.T("common.copy")</button>
       <button class="close-x" aria-label="@L.T("common.close")" @onclick="() => _shareCode = null">✕</button>

@@ -20,7 +20,7 @@
           <button class="modal-close" aria-label="@L.T("common.close")" @onclick="Close">✕</button>
         </div>
 
-        <div class="detail-title" id="detail-title">@RecipeName</div>
+        <div class="detail-title" id="detail-title">@L.RecipeName(RecipeName)</div>
         <div class="detail-meta">
           @(Data.Servings is int s ? L.T("recipe.servingsFormat", s) : "")
           @(Data.PortionGrams is decimal g ? $" · {L.T("recipe.gramsPerServingFormat", g.ToString("0"))}" : "")
@@ -33,8 +33,8 @@
           @foreach (var ing in Data.Ingredients)
           {
             <div class="detail-ingredient-row">
-              <span>@ing.Name</span>
-              <span class="detail-ingredient-amount">@ing.Amount</span>
+              <span>@L.Ingredient(ing.Name)</span>
+              <span class="detail-ingredient-amount">@L.Amount(ing.Amount)</span>
             </div>
           }
         }
