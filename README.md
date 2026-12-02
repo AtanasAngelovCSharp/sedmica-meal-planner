@@ -6,7 +6,7 @@
 - Технологии: C# / .NET 9, Blazor (в .NET MAUI Hybrid за Android и в WebAssembly за уеб), Supabase (Postgres, Auth, Edge функции), Stripe (само за уеб плащане)
 - Езици в приложението: български (основен), английски, немски, руски, френски, испански, италиански
 
-Подробно какво е правено, защо и какво предстои: [NOTES.md](NOTES.md).
+Подробно какво е правено, защо и какво предстои: [NOTES.md](NOTES.md). Правила за работа с Claude Code в това репо: [CLAUDE.md](CLAUDE.md). План за iOS версията: [IOS_PLAN.md](IOS_PLAN.md).
 
 ---
 

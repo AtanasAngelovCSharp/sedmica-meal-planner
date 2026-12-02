@@ -25,3 +25,10 @@ Thumbs.db
 *.keystore
 *.jks
 Maui/keystore.local.props
+
+# Apple signing material (iOS) — certificates, private keys, provisioning
+# profiles and App Store Connect API keys must never be committed.
+*.p12
+*.cer
+*.mobileprovision
+*.p8
