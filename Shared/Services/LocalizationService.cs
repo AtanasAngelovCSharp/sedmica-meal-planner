@@ -64,6 +64,13 @@ public class LocalizationService
 
     public string T(string key, params object[] args) => string.Format(T(key), args);
 
+    // Display-only translation of built-in recipe content (see
+    // RecipeContentTranslations). Unknown names/amounts come back unchanged,
+    // so a household's own recipes are shown exactly as written.
+    public string RecipeName(string name) => RecipeContentTranslations.RecipeName(name, CurrentLanguage);
+    public string Ingredient(string name) => RecipeContentTranslations.Ingredient(name, CurrentLanguage);
+    public string Amount(string amount) => RecipeContentTranslations.Amount(amount, CurrentLanguage);
+
     // Translates a raw error string coming straight from a Postgres RPC
     // (RAISE EXCEPTION, always English in the SQL) or Supabase Auth/GoTrue.
     // Unmapped messages pass through untranslated rather than being hidden.

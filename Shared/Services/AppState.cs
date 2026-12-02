@@ -32,7 +32,16 @@ public class AppState
     }
 
     public DataSourceState DataSource { get; private set; } = DataSourceState.Loading;
-    public string DataSourceMessage { get; private set; } = "";
+    // Stored as a translation key (+ args) and translated on every read, so
+    // the status bar follows a language change without an app restart.
+    private string _dataSourceKey = "";
+    private object[] _dataSourceArgs = Array.Empty<object>();
+    public string DataSourceMessage => _dataSourceKey.Length == 0 ? "" : _loc.T(_dataSourceKey, _dataSourceArgs);
+    private void SetDataSourceMessage(string key, params object[] args)
+    {
+        _dataSourceKey = key;
+        _dataSourceArgs = args;
+    }
 
     public Dictionary<string, RecipeData> RecipesDb { get; } = new();
 
@@ -127,7 +136,7 @@ public class AppState
         _storage = storage;
         _loc = loc;
         _auth = auth;
-        DataSourceMessage = _loc.T("data.connecting");
+        SetDataSourceMessage("data.connecting");
     }
 
     // ======================================================================
@@ -458,7 +467,7 @@ public class AppState
         if (!_supabase.IsConfigured)
         {
             DataSource = DataSourceState.Local;
-            DataSourceMessage = _loc.T("data.local");
+            SetDataSourceMessage("data.local");
             NotifyChange();
             return;
         }
@@ -472,7 +481,7 @@ public class AppState
             if (recipes == null || recipes.Count == 0)
             {
                 DataSource = DataSourceState.Error;
-                DataSourceMessage = _loc.T("data.emptyTable");
+                SetDataSourceMessage("data.emptyTable");
                 NotifyChange();
                 return;
             }
@@ -510,13 +519,13 @@ public class AppState
             await SaveRecipesCacheAsync();
 
             DataSource = DataSourceState.Supabase;
-            DataSourceMessage = _loc.T("data.connectedFormat", recipes.Count);
+            SetDataSourceMessage("data.connectedFormat", recipes.Count);
         }
         catch (Exception ex)
         {
             Console.Error.WriteLine($"Supabase connection error: {ex}");
             DataSource = DataSourceState.Error;
-            DataSourceMessage = _loc.T("data.noConnection");
+            SetDataSourceMessage("data.noConnection");
         }
         NotifyChange();
     }

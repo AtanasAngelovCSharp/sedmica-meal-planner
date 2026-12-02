@@ -55,7 +55,7 @@
                 <div class="macros-day-heading">@currentDay</div>
               }
               <div class="macros-table-row">
-                <span class="macros-col-name">@item.MealName</span>
+                <span class="macros-col-name">@L.RecipeName(item.MealName)</span>
                 <span class="macros-col-num macros-col-kcal">@(item.Macros?.Calories is int kcal ? kcal.ToString() : "—")</span>
                 <span class="macros-col-num">@FormatG(item.Macros?.ProteinG)</span>
                 <span class="macros-col-num">@FormatG(item.Macros?.CarbsG)</span>

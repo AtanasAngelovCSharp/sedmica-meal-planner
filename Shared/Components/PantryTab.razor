@@ -48,7 +48,7 @@
     @foreach (var r in recommended)
     {
       <div class="recommend-card">
-        <span class="recommend-name">@r.Name</span>
+        <span class="recommend-name">@L.RecipeName(r.Name)</span>
         <span class="recommend-match @(r.HaveCount == r.TotalCount ? "full" : "")">
           @(r.HaveCount == r.TotalCount ? L.T("pantry.allAvailable") : L.T("pantry.someAvailableFormat", r.HaveCount, r.TotalCount))
         </span>

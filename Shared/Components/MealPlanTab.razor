@@ -51,7 +51,7 @@
             <div class="meal-row-thumb-placeholder" aria-hidden="true">🍽</div>
           }
           <div class="meal-row-main">
-            <span class="meal-row-name">@mealName</span>
+            <span class="meal-row-name">@L.RecipeName(mealName)</span>
             @if (recipe?.Macros?.Calories is int kcal)
             {
               <span class="meal-row-kcal">@kcal @L.T("macro.kcal")</span>

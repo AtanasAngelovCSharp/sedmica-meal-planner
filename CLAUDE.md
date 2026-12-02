@@ -27,7 +27,8 @@
 
 **Разделяне на файловете, за да няма конфликти:**
 - Windows (Android) пипа: `Maui/Platforms/Android/`, Android частта на `Maui/MealApp.Maui.csproj`.
-- Mac (iOS) пипа: `Maui/Platforms/iOS/`, iOS частта на `Maui/MealApp.Maui.csproj`.
+- Mac (iOS) пипа: папка `Apple/` (отделен iOS проект на **.NET 10**, със собствен `Apple/global.json`). `Maui/` е само за Android и остава на .NET 9.
+- `Apple/` е копие на обвивката от `Maui/` (App, MainPage, MauiProgram, wwwroot, Resources). Ако Windows промени някой от тези файлове в `Maui/`, на Mac трябва да се пренесе и в `Apple/`.
 - `Shared/` е общо. Прави в него само малки промени и ги пускай веднага. Кажи на потребителя: „Има промяна в Shared, на другата машина направи git pull.“ Не прави големи пренареждания в `Shared/` без да питаш.
 - `ApplicationVersion` в `Maui/MealApp.Maui.csproj` е общ. Последно качената в Google Play е **4**. Преди нова версия на която и да е платформа направи `git pull` и вземи число по-голямо от най-голямото досега.
 
@@ -43,13 +44,16 @@
 ## 6. Среда на Mac (вече подготвена)
 - .NET SDK 9.0.321 в `~/.dotnet`, `global.json` го закрепва към 9.
 - Workload `maui-android`, Java 17 (temurin), Android SDK платформа 36.
-- Проверка: `bash scripts/check-mac.sh` (за iOS допълнително трябва Xcode и workload за iOS, виж IOS_PLAN.md).
+- .NET SDK 10.0.404 също в `~/.dotnet`, с workload `maui-ios` (за `Apple/`). Xcode 27.2.
+- Проверка: `bash scripts/check-mac.sh` (проверява и Android, и iOS частта).
+- Ако след инсталиране на .NET `dotnet` изписва `zsh: killed`: `cp -p ~/.dotnet/dotnet ~/.dotnet/dotnet.new` и после `mv -f ~/.dotnet/dotnet.new ~/.dotnet/dotnet` (macOS пази стара проверка на подписа).
 
 ## 7. Полезни команди
 ```bash
 dotnet run --project Blazor                                  # уеб версия
 dotnet build Maui/MealApp.Maui.csproj -f net9.0-android36.0  # Android билд
 bash scripts/check-mac.sh                                    # проверка на средата
+cd Apple && dotnet build -r iossimulator-arm64              # iOS билд за симулатор (от папка Apple/)
 ```
 Android Release пакет: `dotnet publish Maui/MealApp.Maui.csproj -f net9.0-android36.0 -c Release` (иска ключа в `Maui/`).
 
