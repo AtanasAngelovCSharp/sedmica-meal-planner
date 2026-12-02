@@ -111,6 +111,13 @@
 ### 4.6 Преместване на работата на MacBook
 Проектът е в GitHub (`AtanasAngelovCSharp/sedmica-meal-planner`, клон `master`). Написан е подробен [README.md](README.md). Ключът за подписване и файлът с паролите се пренасят ръчно.
 
+### 4.7 Уеб версията в Netlify (02.12.2026)
+- Сайтът е `stalwart-arithmetic-1b8533.netlify.app`. Качва се **на ръка** (не е свързан с GitHub). Предишното качване беше от 1 август („Deployed with the Netlify CLI“). От 02.12.2026 в него върви версията без paywall.
+- Билд: `dotnet publish Blazor/MealApp.csproj -c Release -o publish_out`. Качва се съдържанието на `publish_out/wwwroot` в Netlify → проекта → **Deploys** → поле „Drag and drop your site output folder here“ (Netlify Drop). **Не** в страницата „Projects“: там плъзгането създава нов сайт с нов адрес, а линкът за възстановяване на парола сочи към стария.
+- **Урок:** първият архив беше направен с `Compress-Archive` от Windows PowerShell 5.1, който пише `\` в пътищата на файловете. Netlify ги записа като имена в корена, затова всеки файл връщаше `index.html` и сайтът показваше „An unhandled error has occurred“ (в конзолата: `Unexpected token '<'`). Поправка: архив с `tar`, например `tar.exe -a -c -f архив.zip -C publish_out\wwwroot css _content _framework icon-192.png index.html _redirects`, или плъзгане на самата папка.
+- Проверка след качване: сайтът показва екрана „Избери език“; `/_framework/blazor.webassembly.js` и другите скриптове се връщат като JavaScript, а не като HTML. Потребителят влезе със свой акаунт и потвърди, че всичко работи и няма екран за плащане.
+- Старите качвания остават в историята на Netlify. Връщане: на стария ред „Publish deploy“.
+
 ---
 
 ## 5. Текущо състояние
