@@ -976,6 +976,9 @@ html, body {
 }
 .auth-input:focus { border-color: var(--sage); }
 .auth-input:focus-visible { outline: 2px solid var(--forest-deep); outline-offset: 1px; }
+/* Code field in Recipes: the typed code is uppercase, the hint stays as written so long languages (de) fit */
+.import-code-row .auth-input { flex: 1; min-width: 0; }
+.import-code-row .auth-input::placeholder { text-transform: none; text-overflow: ellipsis; }
 
 .auth-btn-primary {
   background: var(--forest);
