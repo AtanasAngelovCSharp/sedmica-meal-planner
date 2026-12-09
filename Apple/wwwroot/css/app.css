@@ -84,3 +84,9 @@ h1:focus {
         padding-left: env(safe-area-inset-left);
     }
 }
+
+/* iOS: hide the bottom navigation while the keyboard is open (class set by
+   the focusin/focusout script in index.html), so it doesn't cover the form. */
+body.keyboard-open .bottom-nav {
+    display: none;
+}

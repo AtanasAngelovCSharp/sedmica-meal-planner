@@ -64,6 +64,36 @@ public class LocalizationService
 
     public string T(string key, params object[] args) => string.Format(T(key), args);
 
+    // Count-aware text: picks "key.one" / "key.few" (Russian 2–4) for the
+    // current language when that variant exists there, otherwise "key"
+    // (the plural form). Variants are looked up only in the current
+    // language, never via the Bulgarian fallback, so a language without a
+    // variant keeps its own plural text instead of showing Bulgarian.
+    public string TN(string key, int count, params object[] args)
+    {
+        var variant = PluralCategory(CurrentLanguage, count);
+        if (variant != null && Translations.Data.TryGetValue(CurrentLanguage, out var dict) &&
+            dict.TryGetValue($"{key}.{variant}", out var text))
+            return string.Format(text, args);
+        return T(key, args);
+    }
+
+    private static string? PluralCategory(string lang, int n)
+    {
+        n = Math.Abs(n);
+        switch (lang)
+        {
+            case "ru":
+                if (n % 10 == 1 && n % 100 != 11) return "one";
+                if (n % 10 is >= 2 and <= 4 && (n % 100 < 12 || n % 100 > 14)) return "few";
+                return null;
+            case "fr":
+                return n < 2 ? "one" : null;
+            default:
+                return n == 1 ? "one" : null;
+        }
+    }
+
     // Display-only translation of built-in recipe content (see
     // RecipeContentTranslations). Unknown names/amounts come back unchanged,
     // so a household's own recipes are shown exactly as written.

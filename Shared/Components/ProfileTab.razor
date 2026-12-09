@@ -36,7 +36,13 @@
 {
   <div class="auth-error">@_leaveError</div>
 }
-<button class="pantry-form-cancel" style="width:100%; margin-bottom:8px;" @onclick="Leave">@L.T("profile.leaveHousehold")</button>
+<button class="pantry-form-cancel" style="width:100%; margin-bottom:8px;" @onclick="() => _confirmLeave = true">@L.T("profile.leaveHousehold")</button>
+<ConfirmDialog Show="_confirmLeave"
+               Title="@L.T("confirm.leaveTitle")"
+               Message="@L.T("confirm.leaveInfo")"
+               ConfirmText="@L.T("profile.leaveHousehold")"
+               OnConfirm="Leave"
+               OnCancel="() => _confirmLeave = false" />
 <a class="auth-btn-link" style="text-align:center; display:block; margin-bottom:8px;" href="_content/MealApp.Shared/privacy.html" target="_blank" rel="noopener">@L.T("profile.privacyPolicy")</a>
 <button class="logout-btn" @onclick="Logout">@L.T("common.logout")</button>
 
@@ -61,7 +67,13 @@
         StateHasChanged();
     }
 
-    private async Task Leave() => _leaveError = await State.LeaveHouseholdAsync();
+    private bool _confirmLeave;
+
+    private async Task Leave()
+    {
+        _confirmLeave = false;
+        _leaveError = await State.LeaveHouseholdAsync();
+    }
 
     private async Task Logout() => await Auth.LogOutAsync();
 }
