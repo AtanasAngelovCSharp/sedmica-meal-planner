@@ -84,3 +84,8 @@ h1:focus {
         padding-left: env(safe-area-inset-left);
     }
 }
+
+/* iOS: hide the bottom tab bar while typing (see the script in index.html) */
+body.keyboard-open .bottom-nav {
+    display: none;
+}

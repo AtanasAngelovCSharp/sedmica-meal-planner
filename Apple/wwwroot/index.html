@@ -26,6 +26,26 @@
         <a class="dismiss">🗙</a>
     </div>
 
+    <script>
+        // iOS: while the keyboard is open (a text field has focus), hide the
+        // bottom tab bar so it does not float above the keyboard.
+        (function () {
+            var noKeyboard = ['button', 'checkbox', 'radio', 'file', 'submit', 'reset', 'range', 'color', 'image'];
+            function isTextField(el) {
+                if (!el) return false;
+                if (el.tagName === 'TEXTAREA' || el.isContentEditable) return true;
+                return el.tagName === 'INPUT' && noKeyboard.indexOf((el.type || '').toLowerCase()) < 0;
+            }
+            document.addEventListener('focusin', function (e) {
+                if (isTextField(e.target)) document.body.classList.add('keyboard-open');
+            });
+            document.addEventListener('focusout', function () {
+                setTimeout(function () {
+                    if (!isTextField(document.activeElement)) document.body.classList.remove('keyboard-open');
+                }, 0);
+            });
+        })();
+    </script>
     <script src="_content/MealApp.Shared/js/interop.js"></script>
     <script src="_framework/blazor.webview.js" autostart="false"></script>
 
