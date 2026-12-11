@@ -38,29 +38,62 @@
 }
 <div class="pantry-hint">@L.T("pantry.hint")</div>
 
-@{
-    var recommended = State.RecommendedRecipes();
+@if (State.PantryItems.Count == 0 && !_showForm)
+{
+  <div class="pantry-hint">@L.T("pantry.empty")</div>
 }
-@if (recommended.Count > 0)
+
+@{
+    var matches = State.FridgeRecipes();
+}
+@if (State.PantryItems.Count > 0)
 {
   <div class="recommend-section">
-    <div class="recommend-title">@L.T("pantry.canMake")</div>
-    @foreach (var r in recommended)
+    @if (matches.Count == 0)
     {
-      <div class="recommend-card">
-        <span class="recommend-name">@L.RecipeName(r.Name)</span>
-        <span class="recommend-match @(r.HaveCount == r.TotalCount ? "full" : "")">
-          @(r.HaveCount == r.TotalCount ? L.T("pantry.allAvailable") : L.T("pantry.someAvailableFormat", r.HaveCount, r.TotalCount))
-        </span>
-      </div>
+      <div class="pantry-hint">@L.T("pantry.noMatches")</div>
+    }
+    else
+    {
+      <div class="recommend-title">@L.T("pantry.recipeCountFormat", matches.Count)</div>
+      @foreach (var r in matches)
+      {
+        <button type="button" class="recommend-card fridge-card" @onclick="() => Open(r.Name, r.Data)">
+          @if (!string.IsNullOrEmpty(r.Data.PhotoUrl))
+          {
+            <img class="fridge-thumb" src="@r.Data.PhotoUrl" alt="" />
+          }
+          else
+          {
+            <span class="fridge-thumb fridge-thumb-empty" aria-hidden="true">🍽</span>
+          }
+          <span class="fridge-card-text">
+            <span class="recommend-name">@L.RecipeName(r.Name)</span>
+            <span class="fridge-have">@L.T("pantry.haveListFormat", string.Join(", ", r.Have.Select(L.Ingredient)))</span>
+          </span>
+          <span class="recommend-match @(r.Matched >= r.TotalCount ? "full" : "")">@r.Matched/@r.TotalCount</span>
+        </button>
+      }
     }
   </div>
 }
+
+<RecipeDetailModal @bind-Show="_showDetail" RecipeName="@_detailName" Data="@_detailData" />
 
 @code {
     [Parameter] public AppState State { get; set; } = default!;
 
     private bool _showForm;
+    private bool _showDetail;
+    private string _detailName = "";
+    private Models.RecipeData? _detailData;
+
+    private void Open(string name, Models.RecipeData data)
+    {
+        _detailName = name;
+        _detailData = data;
+        _showDetail = true;
+    }
     private string _nameInput = "";
     private string _amountInput = "";
     private string? _error;

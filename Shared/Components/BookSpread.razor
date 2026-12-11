@@ -2,6 +2,8 @@
 @using MealApp.Services
 @inject LocalizationService L
 
+@if (Half != "right")
+{
 <div class="book-page-left">
   @if (!string.IsNullOrEmpty(Data.PhotoUrl))
   {
@@ -18,7 +20,10 @@
     </div>
   </div>
 </div>
+}
 
+@if (Half != "left")
+{
 <div class="book-page-right">
   <div class="book-page-right-scroll">
     @if (Data.Ingredients.Count > 0)
@@ -42,8 +47,12 @@
     }
   </div>
 </div>
+}
 
 @code {
     [Parameter] public string Name { get; set; } = "";
     [Parameter] public RecipeData Data { get; set; } = new();
+    // "both" (default), "left" (photo + title) or "right" (ingredients) —
+    // the page-turn animation draws the two halves of a spread separately.
+    [Parameter] public string Half { get; set; } = "both";
 }

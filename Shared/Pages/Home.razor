@@ -47,7 +47,7 @@ else
           <path d="M6 14L20 22L34 14" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
           <path d="M20 22V34" stroke="currentColor" stroke-width="2.5"/>
         </svg>
-        <span class="brand-name">Седмица<span class="accent-dot">.</span></span>
+        <span class="brand-name">@(L.T("brand.name").TrimEnd('.'))<span class="accent-dot">.</span></span>
       </div>
       <div class="week-nav">
         <button class="week-btn" aria-label="@L.T("week.prev")" @onclick="PreviousWeek">‹</button>
@@ -99,7 +99,7 @@ else
         <span>@L.T("nav.shopping")</span>
       </button>
       <button class="nav-btn @(ActiveTab == "tab-pantry" ? "active" : "")" @onclick='() => SetTab("tab-pantry")'>
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><rect x="4" y="3" width="16" height="18" rx="1.5" stroke="currentColor" stroke-width="1.8"/><path d="M4 9H20" stroke="currentColor" stroke-width="1.8"/><path d="M4 15H20" stroke="currentColor" stroke-width="1.8"/></svg>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><rect x="5" y="2.5" width="14" height="19" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M5 10H19" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 5.5V7.5M8.5 13V16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
         <span>@L.T("nav.pantry")</span>
       </button>
       @if (PromotionsEnabled)

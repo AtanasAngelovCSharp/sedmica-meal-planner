@@ -5,7 +5,8 @@
 
 <div class="book-viewer-header">
   <span class="book-viewer-title">@(Title ?? L.T("recipebook.title"))</span>
-  <span class="book-viewer-page-count">@(Recipes.Count == 0 ? "0/0" : $"{_index + 1}/{Recipes.Count}")</span>
+  <span class="book-viewer-page-count">@(Recipes.Count == 0 ? "0/0" : $"{Math.Min(_index, Recipes.Count - 1) + 1}/{Recipes.Count}")</span>
+  @HeaderActions
   @if (ShowClose)
   {
     <button class="modal-close" aria-label="@L.T("common.close")" @onclick="RequestClose">✕</button>
@@ -22,12 +23,32 @@ else
   <div class="book-stage">
     @if (_flipping && _incomingIndex < Recipes.Count)
     {
-      <div class="book-spread flip-out-@_flipDir">
-        <BookSpread Name="@Recipes[safeIndex].Name" Data="@Recipes[safeIndex].Data" />
-      </div>
-      <div class="book-spread flip-in-@_flipDir">
-        <BookSpread Name="@Recipes[_incomingIndex].Name" Data="@Recipes[_incomingIndex].Data" />
-      </div>
+      var cur = Recipes[safeIndex];
+      var inc = Recipes[_incomingIndex];
+      // Like a real book: only one leaf turns around the spine. Under it the
+      // spread already shows the page that stays plus the page being revealed.
+      @if (_flipDir == "next")
+      {
+        <div class="book-spread">
+          <BookSpread Name="@cur.Name" Data="@cur.Data" Half="left" />
+          <BookSpread Name="@inc.Name" Data="@inc.Data" Half="right" />
+        </div>
+        <div class="book-leaf book-leaf-next">
+          <div class="book-leaf-face book-leaf-front"><BookSpread Name="@cur.Name" Data="@cur.Data" Half="right" /></div>
+          <div class="book-leaf-face book-leaf-back"><BookSpread Name="@inc.Name" Data="@inc.Data" Half="left" /></div>
+        </div>
+      }
+      else
+      {
+        <div class="book-spread">
+          <BookSpread Name="@inc.Name" Data="@inc.Data" Half="left" />
+          <BookSpread Name="@cur.Name" Data="@cur.Data" Half="right" />
+        </div>
+        <div class="book-leaf book-leaf-prev">
+          <div class="book-leaf-face book-leaf-front"><BookSpread Name="@cur.Name" Data="@cur.Data" Half="left" /></div>
+          <div class="book-leaf-face book-leaf-back"><BookSpread Name="@inc.Name" Data="@inc.Data" Half="right" /></div>
+        </div>
+      }
     }
     else
     {
@@ -59,14 +80,20 @@ else
     [Parameter] public bool ShowClose { get; set; }
     [Parameter] public EventCallback OnClose { get; set; }
     [Parameter] public RenderFragment<(string Name, RecipeData Data)>? Actions { get; set; }
+    // Extra buttons next to the page counter (e.g. the book/list switch).
+    [Parameter] public RenderFragment? HeaderActions { get; set; }
+    // Page to open on when the viewer is created (e.g. a recipe picked in list view).
+    [Parameter] public int InitialIndex { get; set; }
 
-    private const int FlipMs = 460; // keep in sync with the flip keyframes' duration in style.css
+    private const int FlipMs = 700; // keep in sync with the .book-leaf animation duration in style.css
 
     private int _index;
     private int _incomingIndex;
     private bool _flipping;
     private string _flipDir = "next";
     private bool? _reducedMotion;
+
+    protected override void OnInitialized() => _index = Math.Max(0, InitialIndex);
 
     protected override void OnParametersSet()
     {

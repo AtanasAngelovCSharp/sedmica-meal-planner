@@ -69,6 +69,15 @@ public class SupabaseRestClient
         resp.EnsureSuccessStatusCode();
     }
 
+    public async Task UpdateAsync(string table, string filter, object payload)
+    {
+        var req = NewRequest(HttpMethod.Patch, $"{table}?{filter}");
+        req.Content = JsonContent.Create(payload);
+        req.Headers.Add("Prefer", "return=minimal");
+        var resp = await _http.SendAsync(req);
+        resp.EnsureSuccessStatusCode();
+    }
+
     public async Task DeleteAsync(string table, string filter)
     {
         var resp = await _http.SendAsync(NewRequest(HttpMethod.Delete, $"{table}?{filter}"));

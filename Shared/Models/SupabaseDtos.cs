@@ -27,6 +27,7 @@ public class RecipeRow
     [JsonPropertyName("portion_grams")] public decimal? PortionGrams { get; set; }
     [JsonPropertyName("photo_url")] public string? PhotoUrl { get; set; }
     [JsonPropertyName("instructions")] public string? Instructions { get; set; }
+    [JsonPropertyName("category")] public string? Category { get; set; }
     [JsonPropertyName("calories")] public int? Calories { get; set; }
     [JsonPropertyName("protein_g")] public decimal? ProteinG { get; set; }
     [JsonPropertyName("carbs_g")] public decimal? CarbsG { get; set; }
@@ -35,12 +36,27 @@ public class RecipeRow
 
 public class RecipeInsert
 {
+    // Left out of the request when null, so saving still works on a database
+    // where the category column was not added yet (see supabase/sql/).
+    [JsonPropertyName("category"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? Category { get; set; }
     [JsonPropertyName("household_id")] public long HouseholdId { get; set; }
     [JsonPropertyName("name")] public string Name { get; set; } = "";
     [JsonPropertyName("servings")] public int? Servings { get; set; }
     [JsonPropertyName("portion_grams")] public decimal? PortionGrams { get; set; }
     [JsonPropertyName("photo_url")] public string? PhotoUrl { get; set; }
     [JsonPropertyName("instructions")] public string? Instructions { get; set; }
+}
+
+// PATCH body for editing a household recipe. Nullable fields are sent as
+// null on purpose (clearing servings etc.), except category (see RecipeInsert).
+public class RecipeUpdate
+{
+    [JsonPropertyName("name")] public string Name { get; set; } = "";
+    [JsonPropertyName("servings")] public int? Servings { get; set; }
+    [JsonPropertyName("portion_grams")] public decimal? PortionGrams { get; set; }
+    [JsonPropertyName("photo_url")] public string? PhotoUrl { get; set; }
+    [JsonPropertyName("instructions")] public string? Instructions { get; set; }
+    [JsonPropertyName("category"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? Category { get; set; }
 }
 
 public class RecipeIngredientRow
