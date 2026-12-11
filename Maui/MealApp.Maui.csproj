@@ -27,7 +27,7 @@
         <Nullable>enable</Nullable>
 
         <!-- Display name -->
-        <ApplicationTitle>Седмица</ApplicationTitle>
+        <ApplicationTitle>Fitka</ApplicationTitle>
 
         <!-- App Identifier -->
         <ApplicationId>com.sedmica.mealapp</ApplicationId>
