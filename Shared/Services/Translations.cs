@@ -11,7 +11,7 @@ public static class Translations
     {
         ["bg"] = new()
         {
-            ["brand.name"] = "Фитка.",
+            ["brand.name"] = "FITka.",
 
             ["lang.pickerTitle"] = "Избери език",
             ["lang.pickerSubtitle"] = "Ще определи езика на цялото приложение. По-късно можеш да го смениш от Профил.",
@@ -167,7 +167,7 @@ public static class Translations
             ["profile.languageLabel"] = "Език",
 
             ["paywall.title"] = "Пробният период приключи",
-            ["paywall.desc"] = "Безплатният месец на „Фитка\" изтече. За да продължиш да планираш менюта, пазарски списъци и рецепти, абонирай се за домакинството си.",
+            ["paywall.desc"] = "Безплатният месец на „FITka\" изтече. За да продължиш да планираш менюта, пазарски списъци и рецепти, абонирай се за домакинството си.",
             ["paywall.pricePeriod"] = "/ месец",
             ["paywall.subscribe"] = "Абонирай се",
             ["paywall.alreadyPaidCheck"] = "Вече платих — провери отново",
@@ -240,7 +240,7 @@ public static class Translations
 
         ["en"] = new()
         {
-            ["brand.name"] = "Fitka.",
+            ["brand.name"] = "FITka.",
 
             ["lang.pickerTitle"] = "Choose your language",
             ["lang.pickerSubtitle"] = "This sets the language for the whole app. You can change it later from Profile.",
@@ -396,7 +396,7 @@ public static class Translations
             ["profile.languageLabel"] = "Language",
 
             ["paywall.title"] = "Your trial has ended",
-            ["paywall.desc"] = "\"Fitka\"'s free month has ended. To keep planning menus, shopping lists and recipes, subscribe for your household.",
+            ["paywall.desc"] = "\"FITka\"'s free month has ended. To keep planning menus, shopping lists and recipes, subscribe for your household.",
             ["paywall.pricePeriod"] = "/ month",
             ["paywall.subscribe"] = "Subscribe",
             ["paywall.alreadyPaidCheck"] = "Already paid — check again",
@@ -469,7 +469,7 @@ public static class Translations
 
         ["de"] = new()
         {
-            ["brand.name"] = "Fitka.",
+            ["brand.name"] = "FITka.",
 
             ["lang.pickerTitle"] = "Sprache wählen",
             ["lang.pickerSubtitle"] = "Legt die Sprache der gesamten App fest. Du kannst sie später im Profil ändern.",
@@ -625,7 +625,7 @@ public static class Translations
             ["profile.languageLabel"] = "Sprache",
 
             ["paywall.title"] = "Deine Testphase ist abgelaufen",
-            ["paywall.desc"] = "Der kostenlose Monat von „Fitka\" ist abgelaufen. Um weiterhin Menüs, Einkaufslisten und Rezepte zu planen, abonniere für deinen Haushalt.",
+            ["paywall.desc"] = "Der kostenlose Monat von „FITka\" ist abgelaufen. Um weiterhin Menüs, Einkaufslisten und Rezepte zu planen, abonniere für deinen Haushalt.",
             ["paywall.pricePeriod"] = "/ Monat",
             ["paywall.subscribe"] = "Abonnieren",
             ["paywall.alreadyPaidCheck"] = "Schon bezahlt — erneut prüfen",
@@ -698,7 +698,7 @@ public static class Translations
 
         ["ru"] = new()
         {
-            ["brand.name"] = "Фитка.",
+            ["brand.name"] = "FITka.",
 
             ["lang.pickerTitle"] = "Выберите язык",
             ["lang.pickerSubtitle"] = "Определит язык всего приложения. Позже вы сможете изменить его в профиле.",
@@ -854,7 +854,7 @@ public static class Translations
             ["profile.languageLabel"] = "Язык",
 
             ["paywall.title"] = "Пробный период закончился",
-            ["paywall.desc"] = "Бесплатный месяц «Фитка» закончился. Чтобы продолжить планировать меню, списки покупок и рецепты, оформите подписку для своего домохозяйства.",
+            ["paywall.desc"] = "Бесплатный месяц «FITka» закончился. Чтобы продолжить планировать меню, списки покупок и рецепты, оформите подписку для своего домохозяйства.",
             ["paywall.pricePeriod"] = "/ месяц",
             ["paywall.subscribe"] = "Оформить подписку",
             ["paywall.alreadyPaidCheck"] = "Уже оплатил(а) — проверить снова",
@@ -927,7 +927,7 @@ public static class Translations
 
         ["fr"] = new()
         {
-            ["brand.name"] = "Fitka.",
+            ["brand.name"] = "FITka.",
 
             ["lang.pickerTitle"] = "Choisis ta langue",
             ["lang.pickerSubtitle"] = "Définit la langue de toute l'application. Tu pourras la changer plus tard depuis ton profil.",
@@ -1083,7 +1083,7 @@ public static class Translations
             ["profile.languageLabel"] = "Langue",
 
             ["paywall.title"] = "Ta période d'essai est terminée",
-            ["paywall.desc"] = "Le mois gratuit de « Fitka » est terminé. Pour continuer à planifier menus, listes de courses et recettes, abonne ton foyer.",
+            ["paywall.desc"] = "Le mois gratuit de « FITka » est terminé. Pour continuer à planifier menus, listes de courses et recettes, abonne ton foyer.",
             ["paywall.pricePeriod"] = "/ mois",
             ["paywall.subscribe"] = "S'abonner",
             ["paywall.alreadyPaidCheck"] = "Déjà payé — vérifier à nouveau",
@@ -1156,7 +1156,7 @@ public static class Translations
 
         ["es"] = new()
         {
-            ["brand.name"] = "Fitka.",
+            ["brand.name"] = "FITka.",
 
             ["lang.pickerTitle"] = "Elige tu idioma",
             ["lang.pickerSubtitle"] = "Define el idioma de toda la aplicación. Podrás cambiarlo más tarde desde tu perfil.",
@@ -1312,7 +1312,7 @@ public static class Translations
             ["profile.languageLabel"] = "Idioma",
 
             ["paywall.title"] = "Tu periodo de prueba ha terminado",
-            ["paywall.desc"] = "El mes gratuito de «Fitka» ha terminado. Para seguir planificando menús, listas de la compra y recetas, suscribe tu hogar.",
+            ["paywall.desc"] = "El mes gratuito de «FITka» ha terminado. Para seguir planificando menús, listas de la compra y recetas, suscribe tu hogar.",
             ["paywall.pricePeriod"] = "/ mes",
             ["paywall.subscribe"] = "Suscribirme",
             ["paywall.alreadyPaidCheck"] = "Ya pagué — comprobar de nuevo",
@@ -1385,7 +1385,7 @@ public static class Translations
 
         ["it"] = new()
         {
-            ["brand.name"] = "Fitka.",
+            ["brand.name"] = "FITka.",
 
             ["lang.pickerTitle"] = "Scegli la tua lingua",
             ["lang.pickerSubtitle"] = "Imposta la lingua di tutta l'app. Potrai cambiarla in seguito dal tuo profilo.",
@@ -1541,7 +1541,7 @@ public static class Translations
             ["profile.languageLabel"] = "Lingua",
 
             ["paywall.title"] = "Il periodo di prova è terminato",
-            ["paywall.desc"] = "Il mese gratuito di «Fitka» è terminato. Per continuare a pianificare menù, liste della spesa e ricette, abbona la tua famiglia.",
+            ["paywall.desc"] = "Il mese gratuito di «FITka» è terminato. Per continuare a pianificare menù, liste della spesa e ricette, abbona la tua famiglia.",
             ["paywall.pricePeriod"] = "/ mese",
             ["paywall.subscribe"] = "Abbonati",
             ["paywall.alreadyPaidCheck"] = "Ho già pagato — controlla di nuovo",
