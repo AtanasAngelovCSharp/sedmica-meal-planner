@@ -85,9 +85,72 @@ html, body {
 }
 
 .brand-mark {
-  width: 24px;
-  height: 24px;
-  color: var(--sage);
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+}
+/* Logo tile: dark green with a light "F" on light screens, inverted in the green header. */
+.brand-mark .bm-tile { fill: var(--forest); }
+.brand-mark .bm-f { stroke: var(--paper); }
+.brand-mark .bm-dot { fill: var(--gold); }
+.app-header .brand-mark .bm-tile { fill: var(--paper); }
+.app-header .brand-mark .bm-f { stroke: var(--forest); }
+
+/* ---------- BOOT SCREEN (while the app starts) ----------
+   Same markup is in each index.html. The mark is 200px and centred, like the
+   native splash (BaseSize 200), so the hand-over does not jump. */
+.boot-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: var(--paper, #FAF6EC);
+}
+.boot-mark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 200px;
+  height: 200px;
+  transform: translate(-50%, -50%);
+}
+.boot-name {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% + 64px);
+  text-align: center;
+  font-family: 'Archivo Black', sans-serif;
+  font-size: 28px;
+  letter-spacing: -0.02em;
+  color: var(--forest, #1B4332);
+  opacity: 0;
+  animation: bootFadeIn 0.5s ease-out 0.15s forwards;
+}
+.boot-name .accent-dot { color: var(--gold, #C9A227); }
+.boot-dots {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% + 116px);
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+.boot-dots span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--sage, #74A57F);
+  opacity: 0.25;
+  animation: bootDot 1.2s ease-in-out infinite;
+}
+.boot-dots span:nth-child(2) { animation-delay: 0.2s; }
+.boot-dots span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes bootFadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes bootDot { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .boot-name { animation: none; opacity: 1; }
+  .boot-dots span { animation: none; opacity: 0.6; }
 }
 
 .brand-name {
@@ -972,7 +1035,7 @@ html, body {
   gap: 8px;
   color: var(--forest);
 }
-.auth-brand .brand-mark { width: 28px; height: 28px; }
+.auth-brand .brand-mark { width: 32px; height: 32px; }
 .auth-brand .brand-name {
   font-family: 'Archivo Black', sans-serif;
   font-size: 22px;
