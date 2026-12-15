@@ -27,7 +27,7 @@
         <Nullable>enable</Nullable>
 
         <!-- Display name -->
-        <ApplicationTitle>Седмица</ApplicationTitle>
+        <ApplicationTitle>FITka</ApplicationTitle>
 
         <!-- App Identifier -->
         <ApplicationId>com.sedmica.mealapp</ApplicationId>
@@ -51,7 +51,7 @@
 
     <ItemGroup>
         <!-- App Icon -->
-        <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#FAF6EC" />
+        <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#1B4332" />
 
         <!-- Splash Screen -->
         <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#FAF6EC" BaseSize="200,200" />

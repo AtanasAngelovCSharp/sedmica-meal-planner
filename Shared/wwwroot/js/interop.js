@@ -9,4 +9,5 @@ window.mealAppStorage = {
 
 window.mealAppInterop = {
   prefersReducedMotion: () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  scrollToId: (id) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }),
 };

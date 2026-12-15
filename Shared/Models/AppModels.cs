@@ -31,6 +31,8 @@ public class RecipeData
     public decimal? PortionGrams { get; set; }
     public string? PhotoUrl { get; set; }
     public string? Instructions { get; set; }
+    // salad | starter | main | dessert | sauce (see AppState.RecipeCategories), or null
+    public string? Category { get; set; }
     public List<Ingredient> Ingredients { get; set; } = new();
     public Macros? Macros { get; set; }
 }
