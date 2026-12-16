@@ -1,0 +1,39 @@
+@using MealApp.Models
+@using MealApp.Services
+
+@* Small "📷 Author · Licence" label laid over the bottom-right corner of a
+   recipe photo, linking to the photo's source page. Shown for the built-in
+   photos and for household photos hot-linked from Wikimedia; a photo the
+   household uploaded itself needs no credit. *@
+@if (_credit != null)
+{
+  <a class="photo-credit" href="@_credit.SourceUrl" target="_blank" rel="noopener"
+     title="@CreditText" @onclick:stopPropagation="true">📷 @CreditText</a>
+}
+
+@code {
+    [Parameter] public string RecipeName { get; set; } = "";
+    [Parameter] public RecipeData? Data { get; set; }
+
+    private PhotoCredit? _credit;
+    private string? _forUrl;
+
+    private string CreditText => string.IsNullOrEmpty(_credit?.License)
+        ? _credit?.Author ?? ""
+        : $"{_credit!.Author} · {_credit.License}";
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var url = RecipePhotos.Url(RecipeName, Data);
+        if (url == _forUrl) return;
+        _forUrl = url;
+
+        _credit = RecipePhotos.BuiltInCredit(RecipeName, Data);
+        if (_credit == null && WikimediaCredits.IsWikimedia(url))
+        {
+            var credit = await WikimediaCredits.GetAsync(url!);
+            // The book page may have flipped to another recipe while we waited.
+            if (_forUrl == url) _credit = credit;
+        }
+    }
+}

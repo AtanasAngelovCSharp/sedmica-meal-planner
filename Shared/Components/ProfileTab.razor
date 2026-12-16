@@ -39,6 +39,8 @@
 }
 <button class="pantry-form-cancel" style="width:100%; margin-bottom:8px;" @onclick="Leave">@L.T("profile.leaveHousehold")</button>
 <a class="auth-btn-link" style="text-align:center; display:block; margin-bottom:8px;" href="_content/MealApp.Shared/privacy.html" target="_blank" rel="noopener">@L.T("profile.privacyPolicy")</a>
+<button class="auth-btn-link" style="text-align:center; display:block; width:100%; margin-bottom:8px;" @onclick="() => _showCredits = true">@L.T("profile.photoCredits")</button>
+<PhotoCreditsModal @bind-Show="_showCredits" />
 <button class="logout-btn" @onclick="Logout">@L.T("common.logout")</button>
 
 @if (!_confirmDelete)
@@ -69,6 +71,7 @@ else
     private bool _copied;
     private string? _leaveError;
     private bool _confirmDelete;
+    private bool _showCredits;
     private bool _deleting;
     private string? _deleteError;
 

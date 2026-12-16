@@ -42,9 +42,9 @@
         var mealName = meals[mi];
         State.RecipesDb.TryGetValue(mealName, out var recipe);
         <div class="meal-row">
-          @if (!string.IsNullOrEmpty(recipe?.PhotoUrl))
+          @if (RecipePhotos.Url(mealName, recipe) is string photo)
           {
-            <img class="meal-row-thumb" src="@recipe.PhotoUrl" alt="" />
+            <img class="meal-row-thumb" src="@photo" alt="" />
           }
           else
           {

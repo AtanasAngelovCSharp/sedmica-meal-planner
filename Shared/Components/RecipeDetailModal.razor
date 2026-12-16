@@ -6,9 +6,12 @@
 {
   <div class="detail-backdrop" @onclick="Close" @onkeydown="OnBackdropKeyDown">
     <div class="detail-page" role="dialog" aria-modal="true" aria-labelledby="detail-title" @ref="_panelRef" tabindex="-1" @onclick:stopPropagation="true">
-      @if (!string.IsNullOrEmpty(Data.PhotoUrl))
+      @if (RecipePhotos.Url(RecipeName, Data) is string photo)
       {
-        <img class="detail-hero" src="@Data.PhotoUrl" alt="" />
+        <div class="detail-hero-frame">
+          <img class="detail-hero" src="@photo" alt="" />
+          <PhotoCreditLine RecipeName="@RecipeName" Data="Data" />
+        </div>
       }
       else
       {

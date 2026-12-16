@@ -3,9 +3,12 @@
 @inject LocalizationService L
 
 <div class="book-page-left">
-  @if (!string.IsNullOrEmpty(Data.PhotoUrl))
+  @if (RecipePhotos.Url(Name, Data) is string photo)
   {
-    <img class="book-page-photo" src="@Data.PhotoUrl" alt="" />
+    <div class="book-page-photo-frame">
+      <img class="book-page-photo" src="@photo" alt="" />
+      <PhotoCreditLine RecipeName="@Name" Data="Data" />
+    </div>
   }
   else
   {

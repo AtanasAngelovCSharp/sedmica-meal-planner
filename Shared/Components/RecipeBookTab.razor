@@ -21,9 +21,9 @@
       {
         var n = name;
         <button class="favorite-tile" @onclick="() => OpenDetail(n)">
-          @if (!string.IsNullOrEmpty(data.PhotoUrl))
+          @if (RecipePhotos.Url(n, data) is string photo)
           {
-            <img class="favorite-tile-photo" src="@data.PhotoUrl" alt="" />
+            <img class="favorite-tile-photo" src="@photo" alt="" />
           }
           else
           {
