@@ -165,6 +165,29 @@ public class SupabaseRestClient
         }
     }
 
+    // Asks the delete-recipe-photo Edge Function to remove a recipe photo from
+    // Storage once no recipe uses it any more. Best-effort: a photo left
+    // behind costs a little storage, never the user's data, so failures are
+    // only logged.
+    public async Task DeleteRecipePhotoAsync(string photoUrl)
+    {
+        try
+        {
+            var url = new Uri($"{SupabaseConfig.Url.TrimEnd('/')}/functions/v1/delete-recipe-photo");
+            var req = new HttpRequestMessage(HttpMethod.Post, url);
+            req.Headers.Add("apikey", SupabaseConfig.AnonKey);
+            req.Headers.Add("Authorization", $"Bearer {BearerToken}");
+            req.Content = JsonContent.Create(new { url = photoUrl });
+            var resp = await _http.SendAsync(req);
+            if (!resp.IsSuccessStatusCode)
+                Console.Error.WriteLine($"Photo cleanup failed: {(int)resp.StatusCode} {await resp.Content.ReadAsStringAsync()}");
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"Photo cleanup error: {ex.Message}");
+        }
+    }
+
     // Calls a Postgres function exposed via PostgREST's /rpc/{name} endpoint.
     public async Task<T?> RpcAsync<T>(string function, object? args = null)
     {

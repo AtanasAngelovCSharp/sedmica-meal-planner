@@ -385,6 +385,10 @@ public class AppState
             RecipesDb.Remove(recipeName);
             await SaveRecipesCacheAsync();
             NotifyChange();
+            // Only photos uploaded to our own bucket; the function itself
+            // keeps the file if another household's copy still uses it.
+            if (recipe.PhotoUrl?.StartsWith($"{SupabaseConfig.Url.TrimEnd('/')}/storage/v1/object/public/recipe-photos/") == true)
+                _ = _supabase.DeleteRecipePhotoAsync(recipe.PhotoUrl);
             return null;
         }
         catch (Exception ex)
