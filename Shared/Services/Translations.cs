@@ -135,7 +135,7 @@ public static class Translations
 
             ["profile.title"] = "Профил и домакинство",
             ["profile.email"] = "Имейл",
-            ["profile.inviteCode"] = "Код за поканa на домакинството",
+            ["profile.inviteCode"] = "Код за покана на домакинството",
             ["profile.copiedCheckmark"] = "Копирано ✓",
             ["profile.languageLabel"] = "Език",
 
