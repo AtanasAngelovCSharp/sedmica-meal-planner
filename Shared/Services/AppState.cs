@@ -36,7 +36,11 @@ public class AppState
     // the status bar follows a language change without an app restart.
     private string _dataSourceKey = "";
     private object[] _dataSourceArgs = Array.Empty<object>();
-    public string DataSourceMessage => _dataSourceKey.Length == 0 ? "" : _loc.T(_dataSourceKey, _dataSourceArgs);
+    // The connected message shows the live recipe count, so adding, deleting
+    // or importing a recipe updates it without a reload.
+    public string DataSourceMessage => _dataSourceKey.Length == 0 ? ""
+        : _dataSourceKey == "data.connectedFormat" ? _loc.T(_dataSourceKey, RecipesDb.Count)
+        : _loc.T(_dataSourceKey, _dataSourceArgs);
     private void SetDataSourceMessage(string key, params object[] args)
     {
         _dataSourceKey = key;

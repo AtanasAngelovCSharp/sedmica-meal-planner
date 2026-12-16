@@ -139,10 +139,26 @@ else if (_shareError != null)
     <Actions Context="item">
       <button class="favorite-star @(State.IsFavorite(item.Name) ? "active" : "")" aria-label="@L.T("recipebook.favoriteTitle")" @onclick="() => State.ToggleFavoriteAsync(item.Name)">★</button>
       <button class="recipe-share-btn" aria-label="@L.T("recipebook.shareTitle")" @onclick="() => ShareRecipe(item.Name)">⇪</button>
-      <button class="meal-remove" aria-label="@L.T("common.delete")" @onclick="() => DeleteRecipe(item.Name)">✕</button>
+      <button class="meal-remove" aria-label="@L.T("common.delete")" @onclick="() => AskDelete(item.Name)">✕</button>
     </Actions>
   </BookViewer>
 </div>
+
+@if (_pendingDelete != null)
+{
+  <div class="detail-backdrop confirm-backdrop" @onclick="CancelDelete">
+    <div class="confirm-card" role="alertdialog" aria-modal="true" aria-labelledby="confirm-delete-title" @onclick:stopPropagation="true">
+      <div class="confirm-title" id="confirm-delete-title">@L.T("recipebook.deleteConfirmFormat", L.RecipeName(_pendingDelete))</div>
+      <p class="confirm-text">@L.T("recipebook.deleteConfirmHint")</p>
+      @if (_deleteError != null)
+      {
+        <div class="auth-error">@_deleteError</div>
+      }
+      <button class="delete-account-confirm" disabled="@_deleting" @onclick="ConfirmDelete">@(_deleting ? L.T("common.moment") : L.T("common.delete"))</button>
+      <button class="pantry-form-cancel" style="width:100%; margin-top:8px;" disabled="@_deleting" @onclick="CancelDelete">@L.T("common.cancel")</button>
+    </div>
+  </div>
+}
 
 <RecipeDetailModal Show="_detailOpen" ShowChanged="v => _detailOpen = v" RecipeName="@_detailRecipeName" Data="_detailData" />
 
@@ -269,7 +285,35 @@ else if (_shareError != null)
         await JS.InvokeVoidAsync("navigator.clipboard.writeText", _shareCode);
     }
 
-    private async Task DeleteRecipe(string recipeName) => await State.DeleteRecipeAsync(recipeName);
+    // Deleting a recipe can't be undone, so it asks first.
+    private string? _pendingDelete;
+    private bool _deleting;
+    private string? _deleteError;
+
+    private void AskDelete(string recipeName)
+    {
+        _pendingDelete = recipeName;
+        _deleteError = null;
+    }
+
+    private void CancelDelete()
+    {
+        if (_deleting) return;
+        _pendingDelete = null;
+        _deleteError = null;
+    }
+
+    private async Task ConfirmDelete()
+    {
+        if (_pendingDelete is not { } name) return;
+        _deleting = true;
+        _deleteError = await State.DeleteRecipeAsync(name);
+        _deleting = false;
+        if (_deleteError != null) return;
+        // Don't keep showing a share code for a recipe that no longer exists.
+        if (_shareRecipeName == name) _shareCode = null;
+        _pendingDelete = null;
+    }
 
     private async Task ImportRecipe()
     {
