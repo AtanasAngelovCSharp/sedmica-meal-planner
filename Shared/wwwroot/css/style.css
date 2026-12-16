@@ -1175,6 +1175,34 @@ html, body {
 }
 .logout-btn:hover { background: #FBE4DB; }
 
+.delete-account-link {
+  display: block;
+  margin: 18px auto 0;
+  background: none;
+  border: none;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  text-decoration: underline;
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+}
+.delete-account-card { margin-top: 16px; border-color: var(--stamp); }
+.delete-account-title { font-weight: 700; color: var(--stamp); margin-bottom: 6px; }
+.delete-account-text { font-size: 13px; line-height: 1.5; color: var(--ink-soft); margin: 0 0 12px; }
+.delete-account-confirm {
+  width: 100%;
+  background: var(--stamp);
+  color: var(--paper);
+  border: none;
+  border-radius: 8px;
+  padding: 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+}
+.delete-account-confirm:disabled { opacity: 0.6; cursor: default; }
+
 /* ---------- RECIPE SHARE ---------- */
 .share-banner {
   background: var(--forest);

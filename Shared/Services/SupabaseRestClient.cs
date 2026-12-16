@@ -136,6 +136,35 @@ public class SupabaseRestClient
         }
     }
 
+    // Asks the delete-account Edge Function to delete the logged-in user's
+    // account (and their household, if they're its only member). Returns
+    // null on success, or an error message.
+    public async Task<string?> DeleteAccountAsync()
+    {
+        try
+        {
+            var url = new Uri($"{SupabaseConfig.Url.TrimEnd('/')}/functions/v1/delete-account");
+            var req = new HttpRequestMessage(HttpMethod.Post, url);
+            req.Headers.Add("apikey", SupabaseConfig.AnonKey);
+            req.Headers.Add("Authorization", $"Bearer {BearerToken}");
+            req.Content = JsonContent.Create(new { });
+
+            var resp = await _http.SendAsync(req);
+            var body = await resp.Content.ReadAsStringAsync();
+            try
+            {
+                var root = JsonDocument.Parse(body).RootElement;
+                if (resp.IsSuccessStatusCode && root.TryGetProperty("ok", out var ok) && ok.GetBoolean()) return null;
+            }
+            catch (JsonException) { /* e.g. function not deployed yet: plain-text 404 */ }
+            return _loc.T("profile.deleteAccountFailed");
+        }
+        catch (Exception ex)
+        {
+            return _loc.T("error.networkFormat", ex.Message);
+        }
+    }
+
     // Calls a Postgres function exposed via PostgREST's /rpc/{name} endpoint.
     public async Task<T?> RpcAsync<T>(string function, object? args = null)
     {
