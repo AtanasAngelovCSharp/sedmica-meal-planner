@@ -69,6 +69,21 @@ public class AuthService
         finally { _refreshLock.Release(); }
     }
 
+    // The server refused a token that by this device's clock is still valid
+    // (the clock was changed, or the session was ended early). Returns true
+    // when there is a new token to try with.
+    public async Task<bool> RenewRejectedAsync(string rejectedToken)
+    {
+        await _refreshLock.WaitAsync();
+        try
+        {
+            // Unchanged token: nobody renewed it while we waited for the lock.
+            if (CurrentSession is { } session && session.AccessToken == rejectedToken) await RefreshAsync(session);
+            return CurrentSession is { } now && now.AccessToken != rejectedToken;
+        }
+        finally { _refreshLock.Release(); }
+    }
+
     private static bool NeedsRefresh(AuthSession? s) => s != null && s.ExpiresAt <= DateTimeOffset.UtcNow.AddMinutes(1);
 
     // Returns null on success, "CONFIRM_EMAIL" if a confirmation link was sent

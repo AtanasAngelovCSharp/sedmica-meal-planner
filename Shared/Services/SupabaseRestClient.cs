@@ -43,9 +43,27 @@ public class SupabaseRestClient
         return req;
     }
 
+    // Sends a request; if the server refuses the login token, renews it and
+    // tries once more. A refused request changed nothing, so repeating is safe.
+    private async Task<HttpResponseMessage> SendAsync(HttpRequestMessage req)
+    {
+        var resp = await _http.SendAsync(req);
+        var token = req.Headers.Authorization?.Parameter;
+        if (resp.StatusCode != System.Net.HttpStatusCode.Unauthorized || token == null
+            || !await _auth.RenewRejectedAsync(token)) return resp;
+
+        // A sent request can't be sent again, so copy it.
+        var retry = new HttpRequestMessage(req.Method, req.RequestUri) { Content = req.Content };
+        foreach (var h in req.Headers)
+            if (h.Key != "Authorization") retry.Headers.TryAddWithoutValidation(h.Key, h.Value);
+        retry.Headers.Add("Authorization", $"Bearer {BearerToken}");
+        resp.Dispose();
+        return await _http.SendAsync(retry);
+    }
+
     public async Task<List<T>?> SelectAsync<T>(string table, string query = "select=*")
     {
-        var resp = await _http.SendAsync(await NewRequestAsync(HttpMethod.Get, $"{table}?{query}"));
+        var resp = await SendAsync(await NewRequestAsync(HttpMethod.Get, $"{table}?{query}"));
         resp.EnsureSuccessStatusCode();
         return await resp.Content.ReadFromJsonAsync<List<T>>(JsonOptions);
     }
@@ -55,7 +73,7 @@ public class SupabaseRestClient
         var req = await NewRequestAsync(HttpMethod.Post, table);
         req.Content = JsonContent.Create(payload);
         req.Headers.Add("Prefer", "return=representation");
-        var resp = await _http.SendAsync(req);
+        var resp = await SendAsync(req);
         resp.EnsureSuccessStatusCode();
         var rows = await resp.Content.ReadFromJsonAsync<List<T>>(JsonOptions);
         return rows is { Count: > 0 } ? rows[0] : default;
@@ -66,7 +84,7 @@ public class SupabaseRestClient
         var req = await NewRequestAsync(HttpMethod.Post, table);
         req.Content = JsonContent.Create(payload);
         req.Headers.Add("Prefer", "return=minimal");
-        var resp = await _http.SendAsync(req);
+        var resp = await SendAsync(req);
         resp.EnsureSuccessStatusCode();
     }
 
@@ -75,13 +93,13 @@ public class SupabaseRestClient
         var req = await NewRequestAsync(HttpMethod.Patch, $"{table}?{filter}");
         req.Content = JsonContent.Create(payload);
         req.Headers.Add("Prefer", "return=minimal");
-        var resp = await _http.SendAsync(req);
+        var resp = await SendAsync(req);
         resp.EnsureSuccessStatusCode();
     }
 
     public async Task DeleteAsync(string table, string filter)
     {
-        var resp = await _http.SendAsync(await NewRequestAsync(HttpMethod.Delete, $"{table}?{filter}"));
+        var resp = await SendAsync(await NewRequestAsync(HttpMethod.Delete, $"{table}?{filter}"));
         resp.EnsureSuccessStatusCode();
     }
 
@@ -101,7 +119,7 @@ public class SupabaseRestClient
             req.Content = new ByteArrayContent(bytes);
             req.Content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(contentType);
 
-            var resp = await _http.SendAsync(req);
+            var resp = await SendAsync(req);
             var body = await resp.Content.ReadAsStringAsync();
             var root = JsonDocument.Parse(body).RootElement;
             if (!resp.IsSuccessStatusCode || !root.GetProperty("ok").GetBoolean())
@@ -132,7 +150,7 @@ public class SupabaseRestClient
             req.Headers.Add("Authorization", $"Bearer {BearerToken}");
             req.Content = JsonContent.Create(new { success_url = successUrl, cancel_url = cancelUrl });
 
-            var resp = await _http.SendAsync(req);
+            var resp = await SendAsync(req);
             var body = await resp.Content.ReadAsStringAsync();
             var root = JsonDocument.Parse(body).RootElement;
             if (!resp.IsSuccessStatusCode || !root.GetProperty("ok").GetBoolean())
@@ -162,7 +180,7 @@ public class SupabaseRestClient
             req.Headers.Add("Authorization", $"Bearer {BearerToken}");
             req.Content = JsonContent.Create(new { });
 
-            var resp = await _http.SendAsync(req);
+            var resp = await SendAsync(req);
             var body = await resp.Content.ReadAsStringAsync();
             try
             {
@@ -192,7 +210,7 @@ public class SupabaseRestClient
             req.Headers.Add("apikey", SupabaseConfig.AnonKey);
             req.Headers.Add("Authorization", $"Bearer {BearerToken}");
             req.Content = JsonContent.Create(new { url = photoUrl });
-            var resp = await _http.SendAsync(req);
+            var resp = await SendAsync(req);
             if (!resp.IsSuccessStatusCode)
                 Console.Error.WriteLine($"Photo cleanup failed: {(int)resp.StatusCode} {await resp.Content.ReadAsStringAsync()}");
         }
@@ -209,7 +227,7 @@ public class SupabaseRestClient
         req.Content = JsonContent.Create(args ?? new { });
         HttpResponseMessage resp;
         // Callers only handle SupabaseRpcException; offline must be a message, not a crash.
-        try { resp = await _http.SendAsync(req); }
+        try { resp = await SendAsync(req); }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
         {
             throw new SupabaseRpcException(_loc.T("error.offline"));
