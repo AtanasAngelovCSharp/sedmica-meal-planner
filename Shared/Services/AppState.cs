@@ -298,6 +298,12 @@ public class AppState
     // RECIPE BOOK — recipes the current household created themselves
     // (as opposed to the global built-in library, household_id == null).
     // ======================================================================
+    // Recipe categories, in display order. Stored in recipes.category; the
+    // label comes from the "category.<key>" translation.
+    public static readonly string[] RecipeCategories = { "salad", "starter", "main", "dessert", "sauce" };
+
+    public bool IsOwnRecipe(RecipeData data) => data.HouseholdId != null && data.HouseholdId == CurrentHouseholdId;
+
     public List<(string Name, RecipeData Data)> MyRecipes =>
         RecipesDb.Where(kv => kv.Value.HouseholdId == CurrentHouseholdId)
             .Select(kv => (kv.Key, kv.Value))
@@ -322,9 +328,13 @@ public class AppState
             .OrderBy(r => r.n, StringComparer.Ordinal)
             .ToList();
 
-    public async Task<string?> CreateRecipeAsync(string name, int? servings, decimal? portionGrams, List<Ingredient> ingredients, string? photoUrl = null, string? instructions = null)
+    // False when the live database doesn't have recipes.category yet.
+    private bool _hasCategoryColumn = true;
+
+    public async Task<string?> CreateRecipeAsync(string name, int? servings, decimal? portionGrams, List<Ingredient> ingredients, string? photoUrl = null, string? instructions = null, string? category = null)
     {
         if (string.IsNullOrWhiteSpace(name)) return _loc.T("recipebook.nameEmpty");
+        if (ingredients.Count == 0) return _loc.T("recipebook.ingredientsEmpty");
         if (!CurrentHouseholdId.HasValue) return _loc.T("recipebook.noHousehold");
         try
         {
@@ -337,6 +347,7 @@ public class AppState
                 PortionGrams = portionGrams,
                 PhotoUrl = photoUrl,
                 Instructions = instructions,
+                Category = _hasCategoryColumn ? category : null,
             });
             if (inserted == null) throw new Exception("Insert returned no row");
 
@@ -360,6 +371,7 @@ public class AppState
                 PortionGrams = inserted.PortionGrams,
                 PhotoUrl = inserted.PhotoUrl,
                 Instructions = inserted.Instructions,
+                Category = category,
                 Ingredients = ingredients.ToList(),
                 Macros = NutritionEstimator.Estimate(ingredients, inserted.Servings),
             };
@@ -372,6 +384,92 @@ public class AppState
             Console.Error.WriteLine($"Create recipe error: {ex}");
             return _loc.T("recipebook.saveError");
         }
+    }
+
+    // Edits one of the household's own recipes. Ingredients are replaced as a
+    // whole (delete + insert). Built-in recipes can't be edited (RLS).
+    public async Task<string?> UpdateRecipeAsync(string oldName, string name, int? servings, decimal? portionGrams, List<Ingredient> ingredients, string? photoUrl, string? instructions, string? category)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return _loc.T("recipebook.nameEmpty");
+        if (ingredients.Count == 0) return _loc.T("recipebook.ingredientsEmpty");
+        if (!RecipesDb.TryGetValue(oldName, out var recipe) || recipe.Id is not { } id || !IsOwnRecipe(recipe))
+            return _loc.T("recipebook.notFound");
+        var newName = name.Trim();
+        if (newName != oldName && RecipesDb.ContainsKey(newName)) return _loc.T("recipebook.nameTaken");
+        try
+        {
+            await _supabase.UpdateAsync("recipes", $"id=eq.{id}", new RecipeUpdate
+            {
+                Name = newName,
+                Servings = servings,
+                PortionGrams = portionGrams,
+                PhotoUrl = photoUrl,
+                Instructions = instructions,
+                Category = _hasCategoryColumn ? category : null,
+            });
+            await _supabase.DeleteAsync("recipe_ingredients", $"recipe_id=eq.{id}");
+            if (ingredients.Count > 0)
+            {
+                var rows = ingredients.Select((ing, i) => new RecipeIngredientInsert
+                {
+                    RecipeId = id,
+                    IngredientName = ing.Name,
+                    Amount = ing.Amount,
+                    SortOrder = i,
+                }).ToList();
+                await _supabase.InsertManyAsync("recipe_ingredients", rows);
+            }
+
+            recipe.Servings = servings;
+            recipe.PortionGrams = portionGrams;
+            recipe.PhotoUrl = photoUrl;
+            recipe.Instructions = instructions;
+            recipe.Category = category;
+            recipe.Ingredients = ingredients.ToList();
+            recipe.Macros = NutritionEstimator.Estimate(ingredients, servings);
+            if (newName != oldName)
+            {
+                RecipesDb.Remove(oldName);
+                RecipesDb[newName] = recipe;
+                await RenameInMealPlanAndFavoritesAsync(oldName, newName);
+            }
+            await SaveRecipesCacheAsync();
+            NotifyChange();
+            return null;
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"Update recipe error: {ex}");
+            return _loc.T("recipebook.saveError");
+        }
+    }
+
+    // The meal plan and favorites point at recipes by name, so a rename has
+    // to follow there too (all weeks of the household, not just the open one).
+    private async Task RenameInMealPlanAndFavoritesAsync(string oldName, string newName)
+    {
+        if (CurrentHouseholdId is { } householdId)
+        {
+            var old = Uri.EscapeDataString(oldName);
+            try
+            {
+                await _supabase.UpdateAsync("meal_plan_entries", $"household_id=eq.{householdId}&meal_name=eq.{old}", new { meal_name = newName });
+                await _supabase.UpdateAsync("favorite_recipes", $"household_id=eq.{householdId}&recipe_name=eq.{old}", new { recipe_name = newName });
+            }
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine($"Rename follow-up error: {ex}");
+            }
+        }
+        foreach (var meals in MealPlan.Values)
+        {
+            for (var i = 0; i < meals.Count; i++)
+                if (meals[i] == oldName) meals[i] = newName;
+        }
+        for (var i = 0; i < FavoriteRecipeNames.Count; i++)
+            if (FavoriteRecipeNames[i] == oldName) FavoriteRecipeNames[i] = newName;
+        await SaveMealPlanLocalAsync();
+        await SaveFavoritesLocalAsync();
     }
 
     public async Task<string?> DeleteRecipeAsync(string recipeName)
@@ -482,7 +580,21 @@ public class AppState
 
         try
         {
-            var recipes = await _supabase.SelectAsync<RecipeRow>("recipes", "select=id,name,household_id,share_code,servings,portion_grams,photo_url,instructions,calories,protein_g,carbs_g,fat_g");
+            const string recipeColumns = "id,name,household_id,share_code,servings,portion_grams,photo_url,instructions,calories,protein_g,carbs_g,fat_g";
+            List<RecipeRow>? recipes;
+            try
+            {
+                recipes = await _supabase.SelectAsync<RecipeRow>("recipes", $"select={recipeColumns},category");
+                _hasCategoryColumn = true;
+            }
+            catch (HttpRequestException)
+            {
+                // The category column is added by supabase/sql/2026-12-11_recipe_category.sql.
+                // Until that runs, load without it.
+                recipes = await _supabase.SelectAsync<RecipeRow>("recipes", $"select={recipeColumns}");
+                // Sending a category would make every save fail.
+                _hasCategoryColumn = false;
+            }
             var ingredients = await _supabase.SelectAsync<RecipeIngredientRow>(
                 "recipe_ingredients", "select=recipe_id,ingredient_name,amount,sort_order&order=sort_order.asc");
 
@@ -509,6 +621,9 @@ public class AppState
                     PortionGrams = r.PortionGrams,
                     PhotoUrl = r.PhotoUrl,
                     Instructions = r.Instructions,
+                    // Built-in recipes keep the category from recipes-demo.json
+                    // if the database has none yet.
+                    Category = r.Category ?? (r.HouseholdId == null && RecipesDb.TryGetValue(r.Name, out var known) ? known.Category : null),
                     Macros = new Macros { Calories = r.Calories, ProteinG = r.ProteinG, CarbsG = r.CarbsG, FatG = r.FatG },
                 };
             }
@@ -924,10 +1039,42 @@ public class AppState
         return true;
     }
 
-    public bool IsInPantry(string ingredientName)
+    public bool IsInPantry(string ingredientName) => PantryItems.Any(p => PantryMatches(p.Name, ingredientName));
+
+    // A pantry item matches an ingredient when the ingredient contains it.
+    // Words of 4+ letters also match without their last letter, so simple
+    // Bulgarian forms like "яйца"/"яйце" or "домати"/"домат" still match.
+    private static bool PantryMatches(string pantryName, string ingredientName)
     {
-        var lower = ingredientName.ToLowerInvariant();
-        return PantryItems.Any(p => lower.Contains(p.Name.ToLowerInvariant()));
+        var item = pantryName.Trim().ToLowerInvariant();
+        if (item.Length == 0) return false;
+        var ing = ingredientName.ToLowerInvariant();
+        if (ing.Contains(item)) return true;
+        return item.Length >= 4 && ing.Contains(item[..^1]);
+    }
+
+    // Every recipe that uses at least one thing from the fridge, most matches
+    // first. Quantities are not compared (amounts are free text).
+    public List<(string Name, RecipeData Data, List<string> Have, int Matched, int TotalCount)> FridgeRecipes()
+    {
+        if (PantryItems.Count == 0) return new();
+        return RecipesDb
+            .Select(kv =>
+            {
+                var have = PantryItems
+                    .Where(p => kv.Value.Ingredients.Any(i => PantryMatches(p.Name, i.Name)))
+                    .Select(p => p.Name.Trim())
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .ToList();
+                var matchedIngredients = kv.Value.Ingredients.Count(i => IsInPantry(i.Name));
+                return (Name: kv.Key, Data: kv.Value, Have: have, Matched: matchedIngredients, TotalCount: kv.Value.Ingredients.Count);
+            })
+            .Where(r => r.Have.Count > 0)
+            .OrderByDescending(r => r.Have.Count)
+            .ThenByDescending(r => r.TotalCount == 0 ? 0 : (double)r.Matched / r.TotalCount)
+            .ThenBy(r => r.Name)
+            .Select(r => (r.Name, r.Data, r.Have, r.Matched, r.TotalCount))
+            .ToList();
     }
 
     // Recipes sorted by how large a fraction of their ingredients are already

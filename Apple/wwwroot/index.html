@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <title>Седмица</title>
+    <title>FITka</title>
     <base href="/" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,7 +18,16 @@
 
     <div class="status-bar-safe-area"></div>
 
-    <div id="app">Loading...</div>
+    <div id="app">
+        <div class="boot-splash" role="status" aria-label="FITka">
+            <svg class="boot-mark" aria-hidden="true" viewBox="0 0 456 456" xmlns="http://www.w3.org/2000/svg">
+                <path d="M161,316 V146 H277 M161,230 H247" fill="none" stroke="#1B4332" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="291" cy="304" r="21" fill="#C9A227" />
+            </svg>
+            <div class="boot-name">FITka<span class="accent-dot">.</span></div>
+            <div class="boot-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+        </div>
+    </div>
 
     <div id="blazor-error-ui">
         An unhandled error has occurred.
@@ -26,6 +35,26 @@
         <a class="dismiss">🗙</a>
     </div>
 
+    <script>
+        // iOS: while the keyboard is open (a text field has focus), hide the
+        // bottom tab bar so it does not float above the keyboard.
+        (function () {
+            var noKeyboard = ['button', 'checkbox', 'radio', 'file', 'submit', 'reset', 'range', 'color', 'image'];
+            function isTextField(el) {
+                if (!el) return false;
+                if (el.tagName === 'TEXTAREA' || el.isContentEditable) return true;
+                return el.tagName === 'INPUT' && noKeyboard.indexOf((el.type || '').toLowerCase()) < 0;
+            }
+            document.addEventListener('focusin', function (e) {
+                if (isTextField(e.target)) document.body.classList.add('keyboard-open');
+            });
+            document.addEventListener('focusout', function () {
+                setTimeout(function () {
+                    if (!isTextField(document.activeElement)) document.body.classList.remove('keyboard-open');
+                }, 0);
+            });
+        })();
+    </script>
     <script src="_content/MealApp.Shared/js/interop.js"></script>
     <script src="_framework/blazor.webview.js" autostart="false"></script>
 

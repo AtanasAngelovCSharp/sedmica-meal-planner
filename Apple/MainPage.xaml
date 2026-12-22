@@ -3,9 +3,17 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:local="clr-namespace:MealApp.Maui"
              x:Class="MealApp.Maui.MainPage"
-             BackgroundColor="{DynamicResource PageBackgroundColor}">
+             BackgroundColor="#1B4332"
+             SafeAreaEdges="None,Container,None,None">
 
-    <BlazorWebView x:Name="blazorWebView" HostPage="wwwroot/index.html">
+    <!-- iOS: the web view starts below the status bar (top = Container), so page
+         content can never slide under the clock, also when the keyboard pushes the
+         page up. The green page background fills the status bar area.
+         Left, right and bottom stay edge to edge; the CSS handles them with
+         env(safe-area-inset-*). -->
+
+    <BlazorWebView x:Name="blazorWebView" HostPage="wwwroot/index.html"
+                   BackgroundColor="{DynamicResource PageBackgroundColor}">
         <BlazorWebView.RootComponents>
             <RootComponent Selector="#app" ComponentType="{x:Type local:Routes}" />
         </BlazorWebView.RootComponents>
