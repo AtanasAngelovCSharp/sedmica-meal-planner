@@ -1,0 +1,3 @@
+"CFBundleDisplayName" = "FITka";
+"NSCameraUsageDescription" = "FITka использует камеру, чтобы вы могли сфотографировать блюдо для рецепта.";
+"NSPhotoLibraryUsageDescription" = "FITka использует ваши фото, чтобы вы могли добавить снимок блюда к рецепту.";

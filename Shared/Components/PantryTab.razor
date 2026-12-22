@@ -68,8 +68,8 @@
             <span class="fridge-thumb fridge-thumb-empty" aria-hidden="true">🍽</span>
           }
           <span class="fridge-card-text">
-            <span class="recommend-name">@L.RecipeName(r.Name)</span>
-            <span class="fridge-have">@L.T("pantry.haveListFormat", string.Join(", ", r.Have.Select(L.Ingredient)))</span>
+            <span class="recommend-name">@(r.Data.HouseholdId == null ? L.RecipeName(r.Name) : r.Name)</span>
+            <span class="fridge-have">@L.T("pantry.haveListFormat", string.Join(", ", r.Have.Select(h => r.Data.HouseholdId == null ? L.Ingredient(h) : h)))</span>
           </span>
           <span class="recommend-match @(r.Matched >= r.TotalCount ? "full" : "")">@r.Matched/@r.TotalCount</span>
         </button>

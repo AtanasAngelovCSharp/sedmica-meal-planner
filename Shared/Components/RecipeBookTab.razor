@@ -29,7 +29,7 @@
           {
             <div class="favorite-tile-photo-placeholder" aria-hidden="true">🍽</div>
           }
-          <div class="favorite-tile-name">@L.RecipeName(n)</div>
+          <div class="favorite-tile-name">@(data.HouseholdId == null ? L.RecipeName(n) : n)</div>
         </button>
       }
     </div>
@@ -136,7 +136,7 @@
 @if (_shareCode != null)
 {
   <div class="share-banner">
-    <span>@L.T("recipebook.shareCodeLabelFormat", L.RecipeName(_shareRecipeName ?? "")) <span class="code">@_shareCode</span></span>
+    <span>@L.T("recipebook.shareCodeLabelFormat", _shareRecipeName ?? "") <span class="code">@_shareCode</span></span>
     <div style="display:flex; gap:8px; align-items:center;">
       <button class="copy-btn" @onclick="CopyShareCode">@L.T("common.copy")</button>
       <button class="close-x" aria-label="@L.T("common.close")" @onclick="() => _shareCode = null">✕</button>
@@ -207,7 +207,7 @@ else if (_shareError != null)
             {
               <span class="recipe-list-photo recipe-list-photo-empty" aria-hidden="true">🍽</span>
             }
-            <span class="recipe-list-name">@L.RecipeName(name)</span>
+            <span class="recipe-list-name">@ShownName(name, data)</span>
           </button>
         }
       </div>
@@ -219,7 +219,7 @@ else if (_shareError != null)
 {
   <div class="detail-backdrop confirm-backdrop" @onclick="CancelDelete">
     <div class="confirm-card" role="alertdialog" aria-modal="true" aria-labelledby="confirm-delete-title" @onclick:stopPropagation="true">
-      <div class="confirm-title" id="confirm-delete-title">@L.T("recipebook.deleteConfirmFormat", L.RecipeName(_pendingDelete))</div>
+      <div class="confirm-title" id="confirm-delete-title">@L.T("recipebook.deleteConfirmFormat", _pendingDelete)</div>
       <p class="confirm-text">@L.T("recipebook.deleteConfirmHint")</p>
       @if (_deleteError != null)
       {
@@ -284,15 +284,19 @@ else if (_shareError != null)
         if (e.Key == "Enter") AddIngredient();
     }
 
+    // Only built-in library recipes get a display translation.
+    private string ShownName(string name, RecipeData data) =>
+        data.HouseholdId == null ? L.RecipeName(name) : name;
+
     private List<(string Name, RecipeData Data)> ShownRecipes()
     {
         var q = _search.Trim();
         return State.AvailableRecipes
             .Where(r => _filter == null || r.Data.Category == _filter)
             .Where(r => q.Length == 0
-                || L.RecipeName(r.Name).Contains(q, StringComparison.CurrentCultureIgnoreCase)
+                || ShownName(r.Name, r.Data).Contains(q, StringComparison.CurrentCultureIgnoreCase)
                 || r.Name.Contains(q, StringComparison.CurrentCultureIgnoreCase))
-            .OrderBy(r => L.RecipeName(r.Name), StringComparer.CurrentCulture)
+            .OrderBy(r => ShownName(r.Name, r.Data), StringComparer.CurrentCulture)
             .ToList();
     }
 

@@ -2054,3 +2054,24 @@ html, body {
 }
 .confirm-title { font-weight: 700; font-size: 15px; color: var(--ink); margin-bottom: 6px; }
 .confirm-text { font-size: 13px; line-height: 1.5; color: var(--ink-soft); margin: 0 0 14px; }
+
+/* ---------- CONFIRM DIALOG (delete recipe, leave household) ---------- */
+.confirm-dialog {
+  background: var(--paper);
+  border-radius: var(--radius);
+  box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+  width: 100%;
+  max-width: 380px;
+  padding: 22px 20px 18px;
+  outline: none;
+}
+.confirm-dialog .confirm-title { font-size: 18px; font-weight: 600; color: var(--ink); margin-bottom: 8px; }
+.confirm-message { font-size: 14px; color: var(--ink-soft); line-height: 1.45; margin-bottom: 18px; }
+.confirm-actions { display: flex; justify-content: flex-end; gap: 10px; }
+.confirm-actions .pantry-form-cancel { flex: 0 0 auto; padding: 10px 16px; font-size: 14px; border-radius: 10px; }
+.confirm-danger {
+  border: none; border-radius: 10px; padding: 10px 16px; font-size: 14px; font-weight: 600; cursor: pointer;
+  background: var(--stamp); color: #fff;
+  font-family: 'Inter', sans-serif;
+}
+.confirm-danger:hover { filter: brightness(0.92); }

@@ -17,9 +17,9 @@
     <div class="book-page-photo-placeholder" aria-hidden="true">🍽</div>
   }
   <div class="book-page-left-caption">
-    <div class="book-page-title">@L.RecipeName(Name)</div>
+    <div class="book-page-title">@(BuiltIn ? L.RecipeName(Name) : Name)</div>
     <div class="book-page-meta">
-      @(Data.Servings is int s ? L.T("recipe.servingsFormat", s) : "")@(Data.PortionGrams is decimal g ? $" · {L.T("recipe.gramsPerServingFormat", g.ToString("0"))}" : "")
+      @(Data.Servings is int s ? L.TN("recipe.servingsFormat", s, s) : "")@(Data.PortionGrams is decimal g ? $" · {L.T("recipe.gramsPerServingFormat", g.ToString("0"))}" : "")
     </div>
   </div>
 </div>
@@ -35,7 +35,7 @@
       <ul class="book-page-ingredient-list">
         @foreach (var ing in Data.Ingredients)
         {
-          <li><span>@L.Ingredient(ing.Name)</span><span class="book-page-ingredient-amount">@L.Amount(ing.Amount)</span></li>
+          <li><span>@(BuiltIn ? L.Ingredient(ing.Name) : ing.Name)</span><span class="book-page-ingredient-amount">@(BuiltIn ? L.Amount(ing.Amount) : ing.Amount)</span></li>
         }
       </ul>
     }
@@ -58,4 +58,8 @@
     // "both" (default), "left" (photo + title) or "right" (ingredients) —
     // the page-turn animation draws the two halves of a spread separately.
     [Parameter] public string Half { get; set; } = "both";
+
+
+    // Only built-in library recipes get a display translation.
+    private bool BuiltIn => Data.HouseholdId == null;
 }

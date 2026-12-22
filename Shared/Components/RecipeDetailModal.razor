@@ -23,9 +23,9 @@
           <button class="modal-close" aria-label="@L.T("common.close")" @onclick="Close">✕</button>
         </div>
 
-        <div class="detail-title" id="detail-title">@L.RecipeName(RecipeName)</div>
+        <div class="detail-title" id="detail-title">@(BuiltIn ? L.RecipeName(RecipeName) : RecipeName)</div>
         <div class="detail-meta">
-          @(Data.Servings is int s ? L.T("recipe.servingsFormat", s) : "")
+          @(Data.Servings is int s ? L.TN("recipe.servingsFormat", s, s) : "")
           @(Data.PortionGrams is decimal g ? $" · {L.T("recipe.gramsPerServingFormat", g.ToString("0"))}" : "")
           @(Data.Macros?.Calories is int kcal ? $" · {kcal} {L.T("macro.kcal")}" : "")
         </div>
@@ -36,8 +36,8 @@
           @foreach (var ing in Data.Ingredients)
           {
             <div class="detail-ingredient-row">
-              <span>@L.Ingredient(ing.Name)</span>
-              <span class="detail-ingredient-amount">@L.Amount(ing.Amount)</span>
+              <span>@(BuiltIn ? L.Ingredient(ing.Name) : ing.Name)</span>
+              <span class="detail-ingredient-amount">@(BuiltIn ? L.Amount(ing.Amount) : ing.Amount)</span>
             </div>
           }
         }
@@ -57,6 +57,9 @@
     [Parameter] public EventCallback<bool> ShowChanged { get; set; }
     [Parameter] public string RecipeName { get; set; } = "";
     [Parameter] public RecipeData? Data { get; set; }
+
+    // Only built-in library recipes get a display translation.
+    private bool BuiltIn => Data?.HouseholdId == null;
 
     private ElementReference _panelRef;
     private bool _wasShown;

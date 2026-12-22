@@ -54,6 +54,7 @@ dotnet run --project Blazor                                  # уеб верси
 dotnet build Maui/MealApp.Maui.csproj -f net9.0-android36.0  # Android билд
 bash scripts/check-mac.sh                                    # проверка на средата
 cd Apple && dotnet build -r iossimulator-arm64              # iOS билд за симулатор (от папка Apple/)
+rm -rf Apple/bin Apple/obj                                   # чист iOS билд, нужен след промяна в Info.plist
 ```
 Android Release пакет: `dotnet publish Maui/MealApp.Maui.csproj -f net9.0-android36.0 -c Release` (иска ключа в `Maui/`).
 

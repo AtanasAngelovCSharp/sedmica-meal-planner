@@ -36,22 +36,51 @@
     </div>
 
     <script>
-        // iOS: while the keyboard is open (a text field has focus), hide the
-        // bottom tab bar so it does not float above the keyboard.
+        // iOS only: WKWebView ignores links that ask for a new window
+        // (target="_blank"), so e.g. the privacy policy link did nothing.
+        // Turn them into a normal navigation to a public https URL; the
+        // BlazorWebView then opens external URLs in Safari.
         (function () {
-            var noKeyboard = ['button', 'checkbox', 'radio', 'file', 'submit', 'reset', 'range', 'color', 'image'];
+            var site = 'https://atanasangelovcsharp.github.io/sedmica-meal-planner/';
+            document.addEventListener('click', function (e) {
+                var lang = null;
+                try { lang = window.localStorage.getItem('appLanguage'); } catch (err) { }
+                var publicPages = {
+                    // Bulgarian policy for a Bulgarian UI, English for every other language.
+                    'privacy.html': site + (lang && lang !== 'bg' ? 'privacy-en.html' : 'privacy.html')
+                };
+                var a = e.target && e.target.closest ? e.target.closest('a[target="_blank"]') : null;
+                if (!a) return;
+                var href = a.getAttribute('href') || '';
+                var page = href.split('/').pop();
+                var url = publicPages[page] || (/^https?:\/\//i.test(href) ? href : null);
+                if (!url) return;
+                e.preventDefault();
+                e.stopPropagation();
+                window.location.href = url;
+            }, true);
+        })();
+    </script>
+    <script>
+        // iOS only: when the on-screen keyboard opens, the fixed bottom
+        // navigation is pushed up over the form being typed into. Hide it
+        // while a text field has focus (see .keyboard-open in css/app.css).
+        (function () {
             function isTextField(el) {
                 if (!el) return false;
                 if (el.tagName === 'TEXTAREA' || el.isContentEditable) return true;
-                return el.tagName === 'INPUT' && noKeyboard.indexOf((el.type || '').toLowerCase()) < 0;
+                if (el.tagName !== 'INPUT') return false;
+                var t = (el.getAttribute('type') || 'text').toLowerCase();
+                return ['button', 'checkbox', 'radio', 'file', 'submit', 'reset', 'range', 'color', 'image'].indexOf(t) < 0;
             }
             document.addEventListener('focusin', function (e) {
                 if (isTextField(e.target)) document.body.classList.add('keyboard-open');
             });
             document.addEventListener('focusout', function () {
+                // Focus may move straight to the next field; check after it settles.
                 setTimeout(function () {
                     if (!isTextField(document.activeElement)) document.body.classList.remove('keyboard-open');
-                }, 0);
+                }, 50);
             });
         })();
     </script>

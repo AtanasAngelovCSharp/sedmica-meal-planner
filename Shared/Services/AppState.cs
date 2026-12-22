@@ -39,7 +39,7 @@ public class AppState
     // The connected message shows the live recipe count, so adding, deleting
     // or importing a recipe updates it without a reload.
     public string DataSourceMessage => _dataSourceKey.Length == 0 ? ""
-        : _dataSourceKey == "data.connectedFormat" ? _loc.T(_dataSourceKey, RecipesDb.Count)
+        : _dataSourceKey == "data.connectedFormat" ? _loc.TN(_dataSourceKey, RecipesDb.Count, RecipesDb.Count)
         : _loc.T(_dataSourceKey, _dataSourceArgs);
     private void SetDataSourceMessage(string key, params object[] args)
     {
@@ -148,6 +148,11 @@ public class AppState
     // ======================================================================
     public async Task InitializeAsync()
     {
+        // InitializeAsync runs again after a log-out/log-in on the same
+        // device, and this service outlives the session. Start from a clean
+        // recipe set so the previous account's household recipes don't stay
+        // in memory (they showed up in the pantry suggestions).
+        RecipesDb.Clear();
         await LoadBuiltInRecipesAsync();
         await ResolveHouseholdIdAsync();
         await ResolveSubscriptionAsync();
@@ -313,6 +318,12 @@ public class AppState
     // What the meal planner offers: the household's own recipes plus the
     // global built-in library, so a brand-new household can plan a week
     // before writing any recipe of its own.
+    // True for the global built-in library (the only recipes whose content
+    // gets a display translation); a household's own recipes are shown
+    // exactly as their authors wrote them.
+    public bool IsBuiltInRecipe(string name) =>
+        RecipesDb.TryGetValue(name, out var d) && d.HouseholdId == null;
+
     public List<(string Name, RecipeData Data)> AvailableRecipes =>
         RecipesDb.Where(kv => kv.Value.HouseholdId == CurrentHouseholdId || kv.Value.HouseholdId == null)
             .Select(kv => (kv.Key, kv.Value))
@@ -1081,8 +1092,10 @@ public class AppState
     // in the pantry (ties broken by fewest missing ingredients).
     public List<(string Name, int HaveCount, int TotalCount)> RecommendedRecipes(int take = 5)
     {
-        return RecipesDb
-            .Select(kv => (Name: kv.Key, HaveCount: kv.Value.Ingredients.Count(i => IsInPantry(i.Name)), TotalCount: kv.Value.Ingredients.Count))
+        // Same scope as the meal planner: this household's recipes plus the
+        // built-in library, never another household's.
+        return AvailableRecipes
+            .Select(r => (Name: r.Name, HaveCount: r.Data.Ingredients.Count(i => IsInPantry(i.Name)), TotalCount: r.Data.Ingredients.Count))
             .Where(r => r.TotalCount > 0 && r.HaveCount > 0)
             .OrderByDescending(r => (double)r.HaveCount / r.TotalCount)
             .ThenByDescending(r => r.HaveCount)
@@ -1122,6 +1135,7 @@ public class AppState
                 result.UnmatchedMeals.Add(mealName);
                 continue;
             }
+            var builtIn = recipe.HouseholdId == null;
             foreach (var ing in recipe.Ingredients)
             {
                 var key = ing.Name.Trim().ToLowerInvariant();
@@ -1130,8 +1144,10 @@ public class AppState
                     entry = new ShoppingListIngredient { DisplayName = ing.Name, Category = Categorize(ing.Name) };
                     ingredientMap[key] = entry;
                 }
+                if (!builtIn) entry.FromBuiltInOnly = false;
                 var amountText = string.IsNullOrEmpty(ing.Amount) ? _loc.T("misc.toTaste") : ing.Amount;
                 if (!entry.Amounts.Contains(amountText)) entry.Amounts.Add(amountText);
+                if (builtIn && !string.IsNullOrEmpty(ing.Amount)) entry.BuiltInAmounts.Add(amountText);
             }
         }
 

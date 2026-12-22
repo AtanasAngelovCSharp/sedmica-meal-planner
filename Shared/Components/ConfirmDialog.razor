@@ -1,0 +1,49 @@
+@using MealApp.Services
+@inject LocalizationService L
+
+@* A small "are you sure?" dialog for actions that can't be taken back
+   (deleting a recipe, leaving the household). Cancel is the default:
+   tapping the backdrop or pressing Escape also cancels. *@
+@if (Show)
+{
+  <div class="modal-backdrop" @onclick="Cancel" @onkeydown="OnKeyDown">
+    <div class="confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-message"
+         @ref="_panelRef" tabindex="-1" @onclick:stopPropagation="true">
+      <div class="confirm-title" id="confirm-title">@Title</div>
+      @if (!string.IsNullOrEmpty(Message))
+      {
+        <div class="confirm-message" id="confirm-message">@Message</div>
+      }
+      <div class="confirm-actions">
+        <button class="pantry-form-cancel" @onclick="Cancel">@L.T("common.cancel")</button>
+        <button class="confirm-danger" @onclick="Confirm">@ConfirmText</button>
+      </div>
+    </div>
+  </div>
+}
+
+@code {
+    [Parameter] public bool Show { get; set; }
+    [Parameter] public string Title { get; set; } = "";
+    [Parameter] public string? Message { get; set; }
+    [Parameter] public string ConfirmText { get; set; } = "";
+    [Parameter] public EventCallback OnConfirm { get; set; }
+    [Parameter] public EventCallback OnCancel { get; set; }
+
+    private ElementReference _panelRef;
+    private bool _wasShown;
+
+    private Task Confirm() => OnConfirm.InvokeAsync();
+    private Task Cancel() => OnCancel.InvokeAsync();
+
+    private async Task OnKeyDown(Microsoft.AspNetCore.Components.Web.KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape") await Cancel();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (Show && !_wasShown) await _panelRef.FocusAsync();
+        _wasShown = Show;
+    }
+}

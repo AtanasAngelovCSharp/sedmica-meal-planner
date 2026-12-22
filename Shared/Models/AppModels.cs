@@ -55,6 +55,11 @@ public class ShoppingListIngredient
     public string DisplayName { get; set; } = "";
     public List<string> Amounts { get; } = new();
     public string Category { get; set; } = "";
+    // Display translation is only for the built-in recipe library: the
+    // name is translated only when every recipe that needs this ingredient
+    // is built-in, and each amount only when it came from a built-in one.
+    public bool FromBuiltInOnly { get; set; } = true;
+    public HashSet<string> BuiltInAmounts { get; } = new();
 }
 
 public class ShoppingListResult

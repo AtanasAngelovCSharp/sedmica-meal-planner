@@ -25,7 +25,7 @@
     else
     {
       <div class="receipt-title">@L.T("shopping.header")</div>
-      <div class="receipt-sub">@L.T("shopping.mealsBoughtFormat", list.MealCount, checkedCount, neededCount)</div>
+      <div class="receipt-sub">@L.TN("shopping.mealsBoughtFormat", list.MealCount, list.MealCount, checkedCount, neededCount)</div>
 
       @foreach (var (category, items) in list.GroupedByCategory)
       {
@@ -37,9 +37,9 @@
             <div class="receipt-row @(IsChecked(name) ? "is-checked" : "")" role="checkbox" aria-checked="@IsChecked(name)" tabindex="0"
                  @onclick="() => ToggleChecked(name)" @onkeydown="e => OnRowKeyDown(e, name)">
               <span class="check" aria-hidden="true"></span>
-              <span>@AppState.Capitalize(L.Ingredient(name))</span>
+              <span>@AppState.Capitalize(ing.FromBuiltInOnly ? L.Ingredient(name) : name)</span>
               <span class="dots"></span>
-              <span class="amount">@string.Join(" + ", ing.Amounts.Select(L.Amount))</span>
+              <span class="amount">@string.Join(" + ", ing.Amounts.Select(a => ing.BuiltInAmounts.Contains(a) ? L.Amount(a) : a))</span>
             </div>
           }
         </div>
@@ -53,19 +53,19 @@
           @foreach (var ing in list.PantryMatched)
           {
             <div class="receipt-row have-at-home">
-              <span>@AppState.Capitalize(L.Ingredient(ing.DisplayName))</span>
+              <span>@AppState.Capitalize(ing.FromBuiltInOnly ? L.Ingredient(ing.DisplayName) : ing.DisplayName)</span>
               <span class="dots"></span>
               <span class="amount">—</span>
             </div>
           }
         </div>
-        <div class="receipt-note">@L.T("shopping.skippedNoteFormat", list.PantryMatched.Count)</div>
+        <div class="receipt-note">@L.TN("shopping.skippedNoteFormat", list.PantryMatched.Count, list.PantryMatched.Count)</div>
       }
 
       @if (list.UnmatchedMeals.Count > 0)
       {
         <div class="receipt-divider"></div>
-        <div class="receipt-note">@L.T("shopping.noRecipeForFormat", string.Join(", ", list.UnmatchedMeals.Select(L.RecipeName)))</div>
+        <div class="receipt-note">@L.T("shopping.noRecipeForFormat", string.Join(", ", list.UnmatchedMeals))</div>
       }
     }
   </div>
