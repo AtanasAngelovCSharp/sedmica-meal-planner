@@ -44,7 +44,7 @@
 ## 6. Среда на Mac (вече подготвена)
 - .NET SDK 9.0.321 в `~/.dotnet`, `global.json` го закрепва към 9.
 - Workload `maui-android`, Java 17 (temurin), Android SDK платформа 36.
-- .NET SDK 10.0.404 също в `~/.dotnet`, с workload `maui-ios` (за `Apple/`). Xcode 27.2.
+- .NET SDK 10.0.404 също в `~/.dotnet`, с workload `maui-ios` 10.0.405.2 (за `Apple/`). Xcode 27.3.
 - Проверка: `bash scripts/check-mac.sh` (проверява и Android, и iOS частта).
 - Ако след инсталиране на .NET `dotnet` изписва `zsh: killed`: `cp -p ~/.dotnet/dotnet ~/.dotnet/dotnet.new` и после `mv -f ~/.dotnet/dotnet.new ~/.dotnet/dotnet` (macOS пази стара проверка на подписа).
 

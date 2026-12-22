@@ -1037,6 +1037,7 @@ html, body {
 }
 .auth-brand .brand-mark { width: 32px; height: 32px; }
 .auth-brand .brand-name {
+  color: inherit;
   font-family: 'Archivo Black', sans-serif;
   font-size: 22px;
   letter-spacing: -0.02em;
