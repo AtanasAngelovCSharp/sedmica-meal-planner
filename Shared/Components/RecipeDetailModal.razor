@@ -25,9 +25,12 @@
 
         <div class="detail-title" id="detail-title">@(BuiltIn ? L.RecipeName(RecipeName) : RecipeName)</div>
         <div class="detail-meta">
-          @(Data.Servings is int s ? L.TN("recipe.servingsFormat", s, s) : "")
-          @(Data.PortionGrams is decimal g ? $" · {L.T("recipe.gramsPerServingFormat", g.ToString("0"))}" : "")
-          @(Data.Macros?.Calories is int kcal ? $" · {kcal} {L.T("macro.kcal")}" : "")
+          @string.Join(" · ", new[]
+          {
+              Data.Servings is int s ? L.TN("recipe.servingsFormat", s, s) : null,
+              Data.PortionGrams is decimal g ? L.T("recipe.gramsPerServingFormat", g.ToString("0")) : null,
+              Data.Macros?.Calories is int kcal ? $"{kcal} {L.T("macro.kcal")}" : null,
+          }.Where(x => x != null))
         </div>
 
         @if (Data.Ingredients.Count > 0)

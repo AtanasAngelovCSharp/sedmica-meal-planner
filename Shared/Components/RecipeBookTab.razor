@@ -371,15 +371,18 @@ else if (_shareError != null)
         _photoError = null;
         var file = e.File;
         const long maxBytes = 5 * 1024 * 1024;
-        if (file.Size > maxBytes)
-        {
-            _photoError = L.T("recipebook.photoTooLarge");
-            return;
-        }
 
         _photoUploading = true;
         try
         {
+            // Phone photos are often over 5 MB (and HEIC on iPhone): shrink to a
+            // JPEG on the device first. 1600px is plenty for a recipe.
+            if (file.ContentType != "image/gif") file = await file.RequestImageFileAsync("image/jpeg", 1600, 1600);
+            if (file.Size > maxBytes)
+            {
+                _photoError = L.T("recipebook.photoTooLarge");
+                return;
+            }
             using var stream = file.OpenReadStream(maxBytes);
             using var ms = new MemoryStream();
             await stream.CopyToAsync(ms);
@@ -437,7 +440,7 @@ else if (_shareError != null)
     private async Task CopyShareCode()
     {
         if (_shareCode == null) return;
-        await JS.InvokeVoidAsync("navigator.clipboard.writeText", _shareCode);
+        await JS.InvokeAsync<bool>("mealAppInterop.copyText", _shareCode);
     }
 
     // Deleting a recipe can't be undone, so it asks first.

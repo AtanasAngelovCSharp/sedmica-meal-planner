@@ -8,6 +8,33 @@ window.mealAppStorage = {
 };
 
 window.mealAppInterop = {
+  // navigator.clipboard is missing in some app web views (it needs a "secure"
+  // page), so fall back to selecting a hidden field. Returns true on success.
+  copyText: async (text) => {
+    try {
+      if (navigator.clipboard) { await navigator.clipboard.writeText(text); return true; }
+    } catch { /* fall through */ }
+    const el = document.createElement("textarea");
+    el.value = text;
+    el.readOnly = true;
+    el.style.cssText = "position:fixed;top:0;opacity:0;font-size:16px";
+    document.body.appendChild(el);
+    el.select();
+    el.setSelectionRange(0, text.length);
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch { /* not supported */ }
+    el.remove();
+    return ok;
+  },
+  // Tells the app when it returns to the foreground after a minute or more.
+  onResume: (dotnet) => {
+    let hiddenAt = 0;
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) { hiddenAt = Date.now(); return; }
+      if (hiddenAt && Date.now() - hiddenAt > 60000) dotnet.invokeMethodAsync("OnAppResumed");
+      hiddenAt = 0;
+    });
+  },
   prefersReducedMotion: () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   scrollToId: (id) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }),
 };

@@ -52,6 +52,9 @@
         <PackageReference Include="Microsoft.AspNetCore.Components.WebView.Maui" Version="$(MauiVersion)" />
         <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.0" />
         <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.0" />
+        <!-- Only to lift a package that MAUI pulls in at 10.0.0, which has a
+             known vulnerability (GHSA-rqwp-67g9-2w53). -->
+        <PackageReference Include="Microsoft.Extensions.Validation" Version="10.0.16" />
     </ItemGroup>
 
     <ItemGroup>

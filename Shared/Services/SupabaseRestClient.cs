@@ -35,8 +35,9 @@ public class SupabaseRestClient
 
     private string BearerToken => _auth.CurrentSession?.AccessToken ?? SupabaseConfig.AnonKey;
 
-    private HttpRequestMessage NewRequest(HttpMethod method, string path)
+    private async Task<HttpRequestMessage> NewRequestAsync(HttpMethod method, string path)
     {
+        await _auth.EnsureFreshAsync();
         var req = new HttpRequestMessage(method, path);
         req.Headers.Add("Authorization", $"Bearer {BearerToken}");
         return req;
@@ -44,14 +45,14 @@ public class SupabaseRestClient
 
     public async Task<List<T>?> SelectAsync<T>(string table, string query = "select=*")
     {
-        var resp = await _http.SendAsync(NewRequest(HttpMethod.Get, $"{table}?{query}"));
+        var resp = await _http.SendAsync(await NewRequestAsync(HttpMethod.Get, $"{table}?{query}"));
         resp.EnsureSuccessStatusCode();
         return await resp.Content.ReadFromJsonAsync<List<T>>(JsonOptions);
     }
 
     public async Task<T?> InsertOneAsync<T>(string table, object payload)
     {
-        var req = NewRequest(HttpMethod.Post, table);
+        var req = await NewRequestAsync(HttpMethod.Post, table);
         req.Content = JsonContent.Create(payload);
         req.Headers.Add("Prefer", "return=representation");
         var resp = await _http.SendAsync(req);
@@ -62,7 +63,7 @@ public class SupabaseRestClient
 
     public async Task InsertManyAsync(string table, object payload)
     {
-        var req = NewRequest(HttpMethod.Post, table);
+        var req = await NewRequestAsync(HttpMethod.Post, table);
         req.Content = JsonContent.Create(payload);
         req.Headers.Add("Prefer", "return=minimal");
         var resp = await _http.SendAsync(req);
@@ -71,7 +72,7 @@ public class SupabaseRestClient
 
     public async Task UpdateAsync(string table, string filter, object payload)
     {
-        var req = NewRequest(HttpMethod.Patch, $"{table}?{filter}");
+        var req = await NewRequestAsync(HttpMethod.Patch, $"{table}?{filter}");
         req.Content = JsonContent.Create(payload);
         req.Headers.Add("Prefer", "return=minimal");
         var resp = await _http.SendAsync(req);
@@ -80,7 +81,7 @@ public class SupabaseRestClient
 
     public async Task DeleteAsync(string table, string filter)
     {
-        var resp = await _http.SendAsync(NewRequest(HttpMethod.Delete, $"{table}?{filter}"));
+        var resp = await _http.SendAsync(await NewRequestAsync(HttpMethod.Delete, $"{table}?{filter}"));
         resp.EnsureSuccessStatusCode();
     }
 
@@ -94,6 +95,7 @@ public class SupabaseRestClient
         {
             var url = new Uri($"{SupabaseConfig.Url.TrimEnd('/')}/functions/v1/upload-recipe-photo");
             var req = new HttpRequestMessage(HttpMethod.Post, url);
+            await _auth.EnsureFreshAsync();
             req.Headers.Add("apikey", SupabaseConfig.AnonKey);
             req.Headers.Add("Authorization", $"Bearer {BearerToken}");
             req.Content = new ByteArrayContent(bytes);
@@ -125,6 +127,7 @@ public class SupabaseRestClient
         {
             var url = new Uri($"{SupabaseConfig.Url.TrimEnd('/')}/functions/v1/create-checkout-session");
             var req = new HttpRequestMessage(HttpMethod.Post, url);
+            await _auth.EnsureFreshAsync();
             req.Headers.Add("apikey", SupabaseConfig.AnonKey);
             req.Headers.Add("Authorization", $"Bearer {BearerToken}");
             req.Content = JsonContent.Create(new { success_url = successUrl, cancel_url = cancelUrl });
@@ -154,6 +157,7 @@ public class SupabaseRestClient
         {
             var url = new Uri($"{SupabaseConfig.Url.TrimEnd('/')}/functions/v1/delete-account");
             var req = new HttpRequestMessage(HttpMethod.Post, url);
+            await _auth.EnsureFreshAsync();
             req.Headers.Add("apikey", SupabaseConfig.AnonKey);
             req.Headers.Add("Authorization", $"Bearer {BearerToken}");
             req.Content = JsonContent.Create(new { });
@@ -184,6 +188,7 @@ public class SupabaseRestClient
         {
             var url = new Uri($"{SupabaseConfig.Url.TrimEnd('/')}/functions/v1/delete-recipe-photo");
             var req = new HttpRequestMessage(HttpMethod.Post, url);
+            await _auth.EnsureFreshAsync();
             req.Headers.Add("apikey", SupabaseConfig.AnonKey);
             req.Headers.Add("Authorization", $"Bearer {BearerToken}");
             req.Content = JsonContent.Create(new { url = photoUrl });
@@ -200,9 +205,15 @@ public class SupabaseRestClient
     // Calls a Postgres function exposed via PostgREST's /rpc/{name} endpoint.
     public async Task<T?> RpcAsync<T>(string function, object? args = null)
     {
-        var req = NewRequest(HttpMethod.Post, $"rpc/{function}");
+        var req = await NewRequestAsync(HttpMethod.Post, $"rpc/{function}");
         req.Content = JsonContent.Create(args ?? new { });
-        var resp = await _http.SendAsync(req);
+        HttpResponseMessage resp;
+        // Callers only handle SupabaseRpcException; offline must be a message, not a crash.
+        try { resp = await _http.SendAsync(req); }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+        {
+            throw new SupabaseRpcException(_loc.T("error.offline"));
+        }
         var body = await resp.Content.ReadAsStringAsync();
         if (!resp.IsSuccessStatusCode) throw new SupabaseRpcException(ExtractPgError(body));
         if (string.IsNullOrWhiteSpace(body) || body == "null") return default;

@@ -17,6 +17,8 @@ public static class Translations
             ["lang.pickerSubtitle"] = "Ще определи езика на цялото приложение. По-късно можеш да го смениш от Профил.",
 
             ["common.moment"] = "Момент…",
+            ["common.retry"] = "Опитай пак",
+            ["error.offline"] = "Няма връзка с интернет. Провери мрежата и опитай пак.",
             ["common.cancel"] = "Отказ",
             ["common.save"] = "Запази",
             ["common.add"] = "Добави",
@@ -201,7 +203,7 @@ public static class Translations
             ["data.emptyTable"] = "⚠️ Supabase е свързан, но таблицата \"recipes\" е празна — пусни schema_and_seed.sql",
             ["data.connectedFormat"] = "🟢 Supabase свързан · {0} рецепти",
             ["data.connectedFormat.one"] = "🟢 Supabase свързан · {0} рецепта",
-            ["data.noConnection"] = "⚠️ Няма връзка със сървъра в момента. Показвам вградените демо рецепти.",
+            ["data.noConnection"] = "⚠️ Няма връзка със сървъра. Показвам последно запазеното.",
             ["data.connecting"] = "Свързване…",
 
             ["category.produce"] = "ПЛОДОВЕ И ЗЕЛЕНЧУЦИ",
@@ -265,6 +267,8 @@ public static class Translations
             ["lang.pickerSubtitle"] = "This sets the language for the whole app. You can change it later from Profile.",
 
             ["common.moment"] = "One moment…",
+            ["common.retry"] = "Try again",
+            ["error.offline"] = "No internet connection. Check your network and try again.",
             ["common.cancel"] = "Cancel",
             ["common.save"] = "Save",
             ["common.add"] = "Add",
@@ -449,7 +453,7 @@ public static class Translations
             ["data.emptyTable"] = "⚠️ Supabase is connected, but the \"recipes\" table is empty — run schema_and_seed.sql",
             ["data.connectedFormat"] = "🟢 Supabase connected · {0} recipes",
             ["data.connectedFormat.one"] = "🟢 Supabase connected · {0} recipe",
-            ["data.noConnection"] = "⚠️ No connection to the server right now. Showing the built-in demo recipes.",
+            ["data.noConnection"] = "⚠️ No connection to the server. Showing what was last saved.",
             ["data.connecting"] = "Connecting…",
 
             ["category.produce"] = "FRUITS & VEGETABLES",
@@ -513,6 +517,8 @@ public static class Translations
             ["lang.pickerSubtitle"] = "Legt die Sprache der gesamten App fest. Du kannst sie später im Profil ändern.",
 
             ["common.moment"] = "Einen Moment…",
+            ["common.retry"] = "Erneut versuchen",
+            ["error.offline"] = "Keine Internetverbindung. Prüfe dein Netzwerk und versuche es erneut.",
             ["common.cancel"] = "Abbrechen",
             ["common.save"] = "Speichern",
             ["common.add"] = "Hinzufügen",
@@ -697,7 +703,7 @@ public static class Translations
             ["data.emptyTable"] = "⚠️ Supabase ist verbunden, aber die Tabelle „recipes\" ist leer — führe schema_and_seed.sql aus",
             ["data.connectedFormat"] = "🟢 Supabase verbunden · {0} Rezepte",
             ["data.connectedFormat.one"] = "🟢 Supabase verbunden · {0} Rezept",
-            ["data.noConnection"] = "⚠️ Momentan keine Verbindung zum Server. Zeige die integrierten Demo-Rezepte.",
+            ["data.noConnection"] = "⚠️ Keine Verbindung zum Server. Zuletzt Gespeichertes wird angezeigt.",
             ["data.connecting"] = "Verbindung wird hergestellt…",
 
             ["category.produce"] = "OBST & GEMÜSE",
@@ -761,6 +767,8 @@ public static class Translations
             ["lang.pickerSubtitle"] = "Определит язык всего приложения. Позже вы сможете изменить его в профиле.",
 
             ["common.moment"] = "Секунду…",
+            ["common.retry"] = "Попробовать ещё раз",
+            ["error.offline"] = "Нет подключения к интернету. Проверьте сеть и попробуйте ещё раз.",
             ["common.cancel"] = "Отмена",
             ["common.save"] = "Сохранить",
             ["common.add"] = "Добавить",
@@ -949,7 +957,7 @@ public static class Translations
             ["data.connectedFormat"] = "🟢 Supabase подключён · {0} рецептов",
             ["data.connectedFormat.one"] = "🟢 Supabase подключён · {0} рецепт",
             ["data.connectedFormat.few"] = "🟢 Supabase подключён · {0} рецепта",
-            ["data.noConnection"] = "⚠️ Сейчас нет связи с сервером. Показаны встроенные демо-рецепты.",
+            ["data.noConnection"] = "⚠️ Нет связи с сервером. Показано последнее сохранённое.",
             ["data.connecting"] = "Подключение…",
 
             ["category.produce"] = "ФРУКТЫ И ОВОЩИ",
@@ -1013,6 +1021,8 @@ public static class Translations
             ["lang.pickerSubtitle"] = "Définit la langue de toute l'application. Tu pourras la changer plus tard depuis ton profil.",
 
             ["common.moment"] = "Un instant…",
+            ["common.retry"] = "Réessayer",
+            ["error.offline"] = "Pas de connexion Internet. Vérifie ton réseau et réessaie.",
             ["common.cancel"] = "Annuler",
             ["common.save"] = "Enregistrer",
             ["common.add"] = "Ajouter",
@@ -1196,7 +1206,7 @@ public static class Translations
             ["data.emptyTable"] = "⚠️ Supabase est connecté, mais la table \"recipes\" est vide — exécute schema_and_seed.sql",
             ["data.connectedFormat"] = "🟢 Supabase connecté · {0} recettes",
             ["data.connectedFormat.one"] = "🟢 Supabase connecté · {0} recette",
-            ["data.noConnection"] = "⚠️ Pas de connexion au serveur pour l'instant. Affichage des recettes de démo intégrées.",
+            ["data.noConnection"] = "⚠️ Pas de connexion au serveur. Affichage des dernières données enregistrées.",
             ["data.connecting"] = "Connexion…",
 
             ["category.produce"] = "FRUITS & LÉGUMES",
@@ -1260,6 +1270,8 @@ public static class Translations
             ["lang.pickerSubtitle"] = "Define el idioma de toda la aplicación. Podrás cambiarlo más tarde desde tu perfil.",
 
             ["common.moment"] = "Un momento…",
+            ["common.retry"] = "Reintentar",
+            ["error.offline"] = "Sin conexión a internet. Comprueba tu red e inténtalo de nuevo.",
             ["common.cancel"] = "Cancelar",
             ["common.save"] = "Guardar",
             ["common.add"] = "Añadir",
@@ -1444,7 +1456,7 @@ public static class Translations
             ["data.emptyTable"] = "⚠️ Supabase está conectado, pero la tabla \"recipes\" está vacía — ejecuta schema_and_seed.sql",
             ["data.connectedFormat"] = "🟢 Supabase conectado · {0} recetas",
             ["data.connectedFormat.one"] = "🟢 Supabase conectado · {0} receta",
-            ["data.noConnection"] = "⚠️ Sin conexión al servidor en este momento. Mostrando las recetas de demostración integradas.",
+            ["data.noConnection"] = "⚠️ Sin conexión con el servidor. Se muestra lo último guardado.",
             ["data.connecting"] = "Conectando…",
 
             ["category.produce"] = "FRUTAS Y VERDURAS",
@@ -1508,6 +1520,8 @@ public static class Translations
             ["lang.pickerSubtitle"] = "Imposta la lingua di tutta l'app. Potrai cambiarla in seguito dal tuo profilo.",
 
             ["common.moment"] = "Un momento…",
+            ["common.retry"] = "Riprova",
+            ["error.offline"] = "Nessuna connessione a Internet. Controlla la rete e riprova.",
             ["common.cancel"] = "Annulla",
             ["common.save"] = "Salva",
             ["common.add"] = "Aggiungi",
@@ -1692,7 +1706,7 @@ public static class Translations
             ["data.emptyTable"] = "⚠️ Supabase è connesso, ma la tabella \"recipes\" è vuota — esegui schema_and_seed.sql",
             ["data.connectedFormat"] = "🟢 Supabase connesso · {0} ricette",
             ["data.connectedFormat.one"] = "🟢 Supabase connesso · {0} ricetta",
-            ["data.noConnection"] = "⚠️ Nessuna connessione al server al momento. Vengono mostrate le ricette demo integrate.",
+            ["data.noConnection"] = "⚠️ Nessuna connessione al server. Vengono mostrati gli ultimi dati salvati.",
             ["data.connecting"] = "Connessione in corso…",
 
             ["category.produce"] = "FRUTTA E VERDURA",

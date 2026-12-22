@@ -186,19 +186,59 @@ public class AppState
         }
     }
 
+    // True when we could not find out whether the user has a household (no
+    // network and nothing remembered). Home.razor then offers a retry instead
+    // of inviting them to create a second household.
+    public bool HouseholdLoadFailed { get; private set; }
+
+    private DateOnly _realWeek = MondayOf(DateOnly.FromDateTime(DateTime.Today));
+
+    // Called when the app comes back to the foreground: picks up what others in
+    // the household changed, and moves on to the new week if one has started.
+    public async Task RefreshAsync()
+    {
+        if (!CurrentHouseholdId.HasValue) return;
+        var thisWeek = MondayOf(DateOnly.FromDateTime(DateTime.Today));
+        if (thisWeek != _realWeek)
+        {
+            var wasOnCurrentWeek = CurrentWeekStart == _realWeek;
+            _realWeek = thisWeek;
+            if (wasOnCurrentWeek)
+            {
+                CurrentWeekStart = thisWeek;
+                MealPlan = await LoadMealPlanForCurrentWeekAsync(seedDemoIfEmpty: false);
+                NotifyChange();
+            }
+        }
+        await Task.WhenAll(
+            UpgradeRecipesFromSupabaseAsync(),
+            UpgradeMealPlanFromSupabaseAsync(),
+            UpgradePantryFromSupabaseAsync(),
+            UpgradeFavoritesFromSupabaseAsync());
+    }
+
     private async Task ResolveHouseholdIdAsync()
     {
+        HouseholdLoadFailed = false;
         if (!_auth.IsLoggedIn) { CurrentHouseholdId = null; return; }
+        // Remembered per user, so the app opens with the cached menu, list and
+        // recipes when there is no network.
+        var cacheKey = $"householdId_{_auth.CurrentSession!.UserId}";
+        long? cached = long.TryParse(await _storage.GetAsync(cacheKey), out var c) ? c : null;
         try
         {
-            var rows = await _supabase.SelectAsync<HouseholdMembershipRow>(
+            var request = _supabase.SelectAsync<HouseholdMembershipRow>(
                 "household_members", $"select=household_id&user_id=eq.{_auth.CurrentSession!.UserId}&limit=1");
+            var rows = await request.WaitAsync(TimeSpan.FromSeconds(cached.HasValue ? 6 : 30));
             CurrentHouseholdId = rows is { Count: > 0 } ? rows[0].HouseholdId : (long?)null;
+            if (CurrentHouseholdId is { } id) await _storage.SetAsync(cacheKey, id.ToString());
+            else await _storage.RemoveAsync(cacheKey);
         }
         catch (Exception ex)
         {
             Console.Error.WriteLine($"Household resolve error: {ex}");
-            CurrentHouseholdId = null;
+            CurrentHouseholdId = cached;
+            HouseholdLoadFailed = !cached.HasValue;
         }
     }
 
@@ -213,7 +253,8 @@ public class AppState
         try
         {
             var rows = await _supabase.SelectAsync<SubscriptionRow>(
-                "subscriptions", $"select=status,trial_ends_at,current_period_end&household_id=eq.{CurrentHouseholdId.Value}&limit=1");
+                "subscriptions", $"select=status,trial_ends_at,current_period_end&household_id=eq.{CurrentHouseholdId.Value}&limit=1")
+                .WaitAsync(TimeSpan.FromSeconds(6));
             if (rows is { Count: > 0 })
             {
                 SubscriptionStatus = rows[0].Status;
@@ -278,8 +319,19 @@ public class AppState
     public async Task<string?> GetHouseholdInviteCodeAsync()
     {
         if (!CurrentHouseholdId.HasValue) return null;
-        var rows = await _supabase.SelectAsync<HouseholdRow>("households", $"select=invite_code&id=eq.{CurrentHouseholdId.Value}");
-        return rows is { Count: > 0 } ? rows[0].InviteCode : null;
+        var cacheKey = $"inviteCode_{CurrentHouseholdId.Value}";
+        try
+        {
+            var rows = await _supabase.SelectAsync<HouseholdRow>("households", $"select=invite_code&id=eq.{CurrentHouseholdId.Value}");
+            var code = rows is { Count: > 0 } ? rows[0].InviteCode : null;
+            if (!string.IsNullOrEmpty(code)) await _storage.SetAsync(cacheKey, code);
+            return code;
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"Invite code load error: {ex.Message}");
+            return await _storage.GetAsync(cacheKey);
+        }
     }
 
     public async Task<(string? Code, string? Error)> ShareRecipeAsync(string recipeName)
@@ -592,6 +644,7 @@ public class AppState
         try
         {
             const string recipeColumns = "id,name,household_id,share_code,servings,portion_grams,photo_url,instructions,calories,protein_g,carbs_g,fat_g";
+            var knownBefore = RecipesDb.Where(kv => kv.Value.HouseholdId != null).Select(kv => kv.Key).ToList();
             List<RecipeRow>? recipes;
             try
             {
@@ -645,6 +698,9 @@ public class AppState
                 data.Ingredients.Add(new Ingredient { Name = ing.IngredientName, Amount = ing.Amount ?? "" });
             }
 
+            // Deleted on another device. Only names known before the request, so a
+            // recipe created while it was in flight stays.
+            foreach (var name in knownBefore.Where(n => !fresh.ContainsKey(n))) RecipesDb.Remove(name);
             foreach (var (name, data) in fresh)
             {
                 EnsureMacros(data);
@@ -741,12 +797,20 @@ public class AppState
     // after a yield can race with fast week navigation (SetMeal/ClearMeal
     // fires this fire-and-forget, user flips week while it's in flight, and
     // it ends up deleting/rewriting the *new* week using stale data).
+    //
+    // Only one sync runs at a time: two overlapping delete+insert pairs would
+    // leave the week duplicated. A week stays marked as pending until it is
+    // saved on the server, so changes made offline (or cut short when the
+    // phone suspends the app) are sent later instead of being lost.
     private async Task SyncMealPlanToSupabaseAsync(DateOnly weekStart, Dictionary<string, List<string>> plan)
     {
-        if (!CurrentHouseholdId.HasValue) return;
+        if (CurrentHouseholdId is not { } householdId) return;
+        var version = _mealSyncVersion[weekStart] = _mealSyncVersion.GetValueOrDefault(weekStart) + 1;
+        await _mealSyncLock.WaitAsync();
         try
         {
-            var householdId = RequireHouseholdId();
+            // A newer edit of the same week is already waiting with the full plan.
+            if (_mealSyncVersion[weekStart] != version || CurrentHouseholdId != householdId) return;
             await _supabase.DeleteAsync("meal_plan_entries", $"household_id=eq.{householdId}&week_start=eq.{weekStart:yyyy-MM-dd}");
 
             var rows = new List<MealPlanEntryInsert>();
@@ -769,12 +833,29 @@ public class AppState
                 }
             }
             if (rows.Count > 0) await _supabase.InsertManyAsync("meal_plan_entries", rows);
+            if (_mealSyncVersion[weekStart] == version)
+                await _storage.RemoveAsync(MealPlanPendingKey(householdId, weekStart));
         }
         catch (Exception ex)
         {
             Console.Error.WriteLine($"Meal plan sync error: {ex}");
         }
+        finally { _mealSyncLock.Release(); }
     }
+
+    private readonly SemaphoreSlim _mealSyncLock = new(1, 1);
+    private readonly Dictionary<DateOnly, int> _mealSyncVersion = new();
+
+    private static string MealPlanPendingKey(long householdId, DateOnly weekStart) =>
+        $"mealPlanPending_{householdId}_{weekStart:yyyy-MM-dd}";
+
+    private async Task MarkMealPlanPendingAsync(DateOnly weekStart)
+    {
+        if (CurrentHouseholdId is { } hid) await _storage.SetAsync(MealPlanPendingKey(hid, weekStart), "1");
+    }
+
+    private async Task<bool> IsMealPlanPendingAsync(DateOnly weekStart) =>
+        CurrentHouseholdId is { } hid && !string.IsNullOrEmpty(await _storage.GetAsync(MealPlanPendingKey(hid, weekStart)));
 
     private async Task UpgradeMealPlanFromSupabaseAsync()
     {
@@ -783,11 +864,19 @@ public class AppState
         try
         {
             var householdId = RequireHouseholdId();
+            // Our own unsent changes win over the server copy: send them first.
+            if (await IsMealPlanPendingAsync(weekStart))
+            {
+                if (weekStart == CurrentWeekStart) await SyncMealPlanToSupabaseAsync(weekStart, CloneMealPlan(MealPlan));
+                return;
+            }
             var data = await _supabase.SelectAsync<MealPlanEntryRow>(
                 "meal_plan_entries", $"select=day_key,meal_type,meal_name,sort_order&household_id=eq.{householdId}&week_start=eq.{weekStart:yyyy-MM-dd}&order=sort_order.asc");
 
             // The user may have navigated to a different week while this request was in flight.
             if (weekStart != CurrentWeekStart) return;
+            // Edited meanwhile: that edit is on its way to the server.
+            if (await IsMealPlanPendingAsync(weekStart)) return;
 
             var plan = EmptyWeek();
             var hasRemoteData = false;
@@ -804,12 +893,6 @@ public class AppState
                 await SaveMealPlanLocalAsync();
                 NotifyChange();
             }
-            else if (weekStart == MondayOf(DateOnly.FromDateTime(DateTime.Today)))
-            {
-                // Only auto-push the local template into a brand new household's
-                // *current* week — other weeks should stay genuinely empty until set.
-                await SyncMealPlanToSupabaseAsync(weekStart, plan);
-            }
         }
         catch (Exception ex)
         {
@@ -825,6 +908,7 @@ public class AppState
         var weekStart = CurrentWeekStart;
         var snapshot = CloneMealPlan(MealPlan);
         await SaveMealPlanLocalAsync();
+        await MarkMealPlanPendingAsync(weekStart);
         NotifyChange();
         _ = SyncMealPlanToSupabaseAsync(weekStart, snapshot);
     }
@@ -836,6 +920,7 @@ public class AppState
         var weekStart = CurrentWeekStart;
         var snapshot = CloneMealPlan(MealPlan);
         await SaveMealPlanLocalAsync();
+        await MarkMealPlanPendingAsync(weekStart);
         NotifyChange();
         _ = SyncMealPlanToSupabaseAsync(weekStart, snapshot);
     }
@@ -1070,6 +1155,7 @@ public class AppState
     {
         if (PantryItems.Count == 0) return new();
         return RecipesDb
+            .Where(kv => kv.Value.HouseholdId == null || kv.Value.HouseholdId == CurrentHouseholdId)
             .Select(kv =>
             {
                 var have = PantryItems

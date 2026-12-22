@@ -6,6 +6,7 @@
 @inject AuthService Auth
 @inject LocalizationService L
 @inject NavigationManager Nav
+@inject IJSRuntime JS
 @implements IDisposable
 
 @if (!_langInitialized)
@@ -27,6 +28,19 @@ else if (_passwordRecovery)
 else if (!Auth.IsLoggedIn)
 {
   <AuthTab Auth="Auth" />
+}
+else if (State.CurrentHouseholdId == null && State.HouseholdLoadFailed)
+{
+  <div class="auth-screen">
+    <div class="auth-brand">
+      <BrandMark />
+      <span class="brand-name">@L.T("brand.name")</span>
+    </div>
+    <div class="auth-card">
+      <div class="auth-error">@L.T("error.offline")</div>
+      <button class="auth-btn-primary" disabled="@_retrying" @onclick="RetryLoad">@(_retrying ? L.T("common.moment") : L.T("common.retry"))</button>
+    </div>
+  </div>
 }
 else if (State.CurrentHouseholdId == null)
 {
@@ -204,6 +218,30 @@ else
         });
     }
 
+    private bool _retrying;
+
+    private async Task RetryLoad()
+    {
+        _retrying = true;
+        await State.InitializeAsync();
+        _retrying = false;
+    }
+
+    private DotNetObjectReference<Home>? _selfRef;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        _selfRef = DotNetObjectReference.Create(this);
+        await JS.InvokeVoidAsync("mealAppInterop.onResume", _selfRef);
+    }
+
+    [JSInvokable]
+    public async Task OnAppResumed()
+    {
+        if (_authRestored && Auth.IsLoggedIn) await State.RefreshAsync();
+    }
+
     private void SetTab(string tab) => ActiveTab = tab;
 
     private async Task PreviousWeek() => await State.GoToPreviousWeekAsync();
@@ -211,6 +249,7 @@ else
 
     public void Dispose()
     {
+        _selfRef?.Dispose();
         State.OnChange -= HandleStateChanged;
         L.OnChange -= HandleStateChanged;
         Auth.OnAuthChanged -= HandleAuthChanged;

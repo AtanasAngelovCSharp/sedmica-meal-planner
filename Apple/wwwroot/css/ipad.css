@@ -1,0 +1,122 @@
+/* iPad layout. The shared screens are a 480px phone column; here they use the
+   whole screen. Only for windows that are both wide and tall enough, so an
+   iPhone in landscape and a narrow iPad split view keep the phone layout.
+   Loaded after the shared style.css (see index.html). */
+@media (min-width: 700px) and (min-height: 500px) {
+  .app { max-width: none; }
+  .app-header { padding: 20px 32px 16px; }
+  .brand-mark { width: 34px; height: 34px; }
+  .brand-name { font-size: 22px; }
+  .week-nav { font-size: 16px; gap: 14px; }
+  .week-btn { font-size: 26px; min-width: 44px; min-height: 44px; }
+  .data-source-bar { font-size: 12px; }
+
+  .tab-content {
+    width: 100%;
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 28px 32px 130px;
+  }
+  .section-eyebrow { font-size: 13px; }
+
+  /* Tab bar across the full width, buttons grouped in the middle */
+  .bottom-nav {
+    max-width: none;
+    justify-content: center;
+    gap: 12px;
+    padding-top: 10px;
+  }
+  .nav-btn { flex: 0 1 130px; font-size: 13px; }
+  .nav-btn svg { width: 26px; height: 26px; }
+
+  /* Menu: days side by side */
+  .day-rail {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    align-items: stretch;
+  }
+  .day-card { display: flex; flex-direction: column; padding: 18px 20px 16px 24px; }
+  .day-card .add-meal-picker-btn { margin-top: auto; min-height: 44px; font-size: 15px; }
+  .day-name { font-size: 17px; }
+  .day-date { font-size: 13px; }
+  .meal-row { font-size: 16px; }
+  .meal-row:last-of-type { margin-bottom: 12px; }
+  .meal-row-thumb, .meal-row-thumb-placeholder { width: 48px; height: 48px; }
+  .meal-row-name { white-space: normal; overflow: visible; }
+  .meal-row-kcal { font-size: 12px; }
+  .meal-remove { min-width: 44px; min-height: 44px; }
+  .macro-stat-value { font-size: 20px; }
+  .macro-stat-label { font-size: 12px; }
+  .macros-summary { padding: 18px 24px; margin-bottom: 20px; }
+
+  /* Shopping list */
+  .receipt { max-width: 620px; }
+  .receipt-row { font-size: 16px; padding-top: 7px; padding-bottom: 7px; }
+  .receipt-row .amount { font-size: 14px; }
+  .receipt-title { font-size: 17px; }
+  .receipt-sub, .receipt-note { font-size: 13px; }
+  .receipt-cat { font-size: 13px; }
+
+  /* Fridge */
+  .pantry-grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; }
+  .recommend-section { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+  .recommend-title, .recommend-section > .pantry-hint { grid-column: 1 / -1; margin-bottom: 0; }
+  .recommend-card { margin-bottom: 0; }
+  .recommend-name { font-size: 16px; }
+  .pantry-name { font-size: 15px; }
+  .pantry-qty, .pantry-hint, .recommend-title, .recommend-match { font-size: 13px; }
+  .pantry-remove { min-width: 44px; min-height: 44px; }
+  .fridge-have { font-size: 13px; }
+  .fridge-thumb { width: 60px; height: 60px; }
+
+  /* Recipes */
+  .favorite-tile { width: 180px; }
+  .favorite-tile-photo, .favorite-tile-photo-placeholder { height: 100px; }
+  .favorite-tile-name { font-size: 15px; }
+  .recipe-filter-chip { font-size: 15px; padding: 10px 18px; }
+  .recipe-list-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; padding: 20px; }
+  .recipe-list-name { font-size: 15px; }
+  .book-viewer:not(.book-viewer-inline) { max-width: 860px; }
+  .book-stage { height: min(62vh, 580px); margin: 20px 24px 0; }
+  .book-viewer-title { font-size: 19px; }
+  .book-page-title { font-size: 25px; }
+  .book-page-meta { font-size: 13px; }
+  .book-page-left-caption { padding: 18px 24px; }
+  .book-page-right-scroll { padding: 24px; }
+  .book-page-section-title { font-size: 12px; }
+  .book-page-ingredient-list { font-size: 16px; }
+  .book-page-ingredient-list li { padding: 6px 0; }
+  .book-page-ingredient-amount { font-size: 14px; }
+  .book-page-instructions, .book-page-section-empty { font-size: 16px; }
+  .photo-credit { font-size: 11px; }
+  .book-nav-arrow { width: 48px; height: 48px; font-size: 24px; }
+  .recipe-book-form { max-width: 720px; }
+
+  /* Profile is a short form: keep it a readable width (it is the last tab) */
+  .tab-panel:last-child { max-width: 600px; margin-left: auto; margin-right: auto; }
+
+  .profile-label { font-size: 12px; }
+  .profile-value { font-size: 17px; }
+  .profile-language-chip, .tab-panel:last-child .pantry-form-cancel, .auth-btn-link { font-size: 15px; min-height: 44px; }
+
+  /* Bottom sheets become centred cards */
+  .detail-backdrop { align-items: center; padding: 24px; }
+  .detail-page, .macros-modal-page { max-width: 680px; border-radius: 18px; box-shadow: 0 10px 40px rgba(0,0,0,0.3); }
+  .detail-hero { height: 300px; }
+  .detail-title { font-size: 30px; }
+  .detail-ingredient-row, .detail-instructions { font-size: 16px; }
+  .detail-ingredient-amount { font-size: 15px; }
+
+  /* Login and first-run screens */
+  .auth-card { max-width: 440px; padding: 32px 30px; }
+}
+
+/* iPad in landscape */
+@media (min-width: 1000px) and (min-height: 500px) {
+  .day-rail { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* Text fields under 16px make iOS zoom the page in when they get focus. */
+.auth-input, .pantry-input, .instructions-input, .recipe-category-select { font-size: 16px; }
+.auth-input::placeholder, .pantry-input::placeholder, .instructions-input::placeholder { font-size: 14px; }

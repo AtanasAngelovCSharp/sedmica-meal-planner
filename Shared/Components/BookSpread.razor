@@ -19,7 +19,11 @@
   <div class="book-page-left-caption">
     <div class="book-page-title">@(BuiltIn ? L.RecipeName(Name) : Name)</div>
     <div class="book-page-meta">
-      @(Data.Servings is int s ? L.TN("recipe.servingsFormat", s, s) : "")@(Data.PortionGrams is decimal g ? $" · {L.T("recipe.gramsPerServingFormat", g.ToString("0"))}" : "")
+      @string.Join(" · ", new[]
+      {
+          Data.Servings is int s ? L.TN("recipe.servingsFormat", s, s) : null,
+          Data.PortionGrams is decimal g ? L.T("recipe.gramsPerServingFormat", g.ToString("0")) : null,
+      }.Where(x => x != null))
     </div>
   </div>
 </div>

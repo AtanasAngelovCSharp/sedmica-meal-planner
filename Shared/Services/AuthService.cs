@@ -44,17 +44,32 @@ public class AuthService
         {
             var session = JsonSerializer.Deserialize<AuthSession>(raw);
             if (session == null) return;
-            if (session.ExpiresAt > DateTimeOffset.UtcNow.AddMinutes(1))
-            {
-                CurrentSession = session;
-            }
-            else
-            {
-                await RefreshAsync(session.RefreshToken);
-            }
+            // Kept even when expired: offline the user stays logged in and sees
+            // the cached data; only the server can end the session.
+            CurrentSession = session;
+            try { await EnsureFreshAsync().WaitAsync(TimeSpan.FromSeconds(8)); }
+            catch (TimeoutException) { /* slow network: start with the cache */ }
         }
         catch (JsonException) { /* ignore corrupt cache */ }
     }
+
+    private readonly SemaphoreSlim _refreshLock = new(1, 1);
+
+    // Access tokens live about an hour, but on a phone the app stays open for
+    // days. Every request calls this first, so it never goes out with an
+    // expired token. One refresh at a time: refresh tokens are single-use.
+    public async Task EnsureFreshAsync()
+    {
+        if (!NeedsRefresh(CurrentSession)) return;
+        await _refreshLock.WaitAsync();
+        try
+        {
+            if (CurrentSession is { } session && NeedsRefresh(session)) await RefreshAsync(session);
+        }
+        finally { _refreshLock.Release(); }
+    }
+
+    private static bool NeedsRefresh(AuthSession? s) => s != null && s.ExpiresAt <= DateTimeOffset.UtcNow.AddMinutes(1);
 
     // Returns null on success, "CONFIRM_EMAIL" if a confirmation link was sent
     // instead of an immediate session, or a human-readable error otherwise.
@@ -160,6 +175,7 @@ public class AuthService
 
     public async Task<string?> UpdatePasswordAsync(string newPassword)
     {
+        await EnsureFreshAsync();
         if (CurrentSession == null) return _loc.T("auth.noSession");
         try
         {
@@ -195,21 +211,33 @@ public class AuthService
         OnAuthChanged?.Invoke();
     }
 
-    private async Task RefreshAsync(string refreshToken)
+    private async Task RefreshAsync(AuthSession old)
     {
         try
         {
-            var resp = await _http.PostAsJsonAsync("token?grant_type=refresh_token", new { refresh_token = refreshToken });
-            if (!resp.IsSuccessStatusCode) { CurrentSession = null; return; }
-            await SetSessionFromJsonAsync(JsonDocument.Parse(await resp.Content.ReadAsStringAsync()).RootElement);
+            var resp = await _http.PostAsJsonAsync("token?grant_type=refresh_token", new { refresh_token = old.RefreshToken });
+            // Logged out (or in as someone else) while this was in flight.
+            if (!ReferenceEquals(CurrentSession, old)) return;
+            if (resp.IsSuccessStatusCode)
+            {
+                await SetSessionFromJsonAsync(JsonDocument.Parse(await resp.Content.ReadAsStringAsync()).RootElement, notify: false);
+            }
+            else if ((int)resp.StatusCode is 400 or 401 or 403)
+            {
+                // The server ended this session: back to the login screen.
+                CurrentSession = null;
+                await _storage.RemoveAsync(StorageKey);
+                OnAuthChanged?.Invoke();
+            }
         }
-        catch
+        catch (Exception ex)
         {
-            CurrentSession = null;
+            // No network: keep the session, the next request tries again.
+            Console.Error.WriteLine($"Session refresh error: {ex.Message}");
         }
     }
 
-    private async Task SetSessionFromJsonAsync(JsonElement root)
+    private async Task SetSessionFromJsonAsync(JsonElement root, bool notify = true)
     {
         var user = root.GetProperty("user");
         CurrentSession = new AuthSession
@@ -221,7 +249,7 @@ public class AuthService
             Email = user.TryGetProperty("email", out var e) ? e.GetString() ?? "" : "",
         };
         await _storage.SetAsync(StorageKey, JsonSerializer.Serialize(CurrentSession));
-        OnAuthChanged?.Invoke();
+        if (notify) OnAuthChanged?.Invoke();
     }
 
     // GoTrue's own error text is always in English regardless of app language;

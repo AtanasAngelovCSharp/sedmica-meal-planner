@@ -89,8 +89,7 @@ else
     private async Task CopyCode()
     {
         if (_inviteCode == null) return;
-        await JS.InvokeVoidAsync("navigator.clipboard.writeText", _inviteCode);
-        _copied = true;
+        _copied = await JS.InvokeAsync<bool>("mealAppInterop.copyText", _inviteCode);
         StateHasChanged();
     }
 
