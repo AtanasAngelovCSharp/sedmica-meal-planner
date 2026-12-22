@@ -453,6 +453,10 @@ on conflict (id) do nothing;
 -- 9. PROMOTIONS SYNC SCHEDULE — pg_cron fires the sync-prices Edge Function
 --    once a day so price_data refreshes automatically, independent of any
 --    client session (see supabase/functions/sync-prices/index.ts).
+--    The real key is NOT kept in this file. Before running this section, put
+--    the value of the SYNC_PRICES_SECRET function secret in place of
+--    REPLACE_WITH_SYNC_PRICES_SECRET below, and never commit it. Running it
+--    with the placeholder overwrites the live job and the sync gets 403.
 create extension if not exists pg_cron with schema extensions;
 create extension if not exists pg_net with schema extensions;
 
@@ -472,7 +476,7 @@ select cron.schedule(
       -- Authorization headers above only satisfy Supabase's platform verify-jwt
       -- gate (which accepts the public anon key), not real caller identity, so
       -- the function itself checks this header before doing any work.
-      'X-Sync-Secret', '5d52cb0b931b730944e0adc5ee5e7785bedde00914821048'
+      'X-Sync-Secret', 'REPLACE_WITH_SYNC_PRICES_SECRET'
     ),
     body := '{}'::jsonb
   );
