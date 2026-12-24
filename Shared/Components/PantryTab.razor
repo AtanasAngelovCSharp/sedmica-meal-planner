@@ -1,7 +1,9 @@
 @using MealApp.Services
 @inject LocalizationService L
 
-<div class="section-eyebrow">@L.T("pantry.title")</div>
+<div class="page-head">
+  <h1 class="page-title">@L.T("nav.pantry")</h1>
+</div>
 <div class="pantry-grid">
   @foreach (var item in State.PantryItems)
   {
@@ -34,13 +36,13 @@
 </div>
 @if (_error != null)
 {
-  <div class="receipt-note">@_error</div>
+  <div class="auth-error" style="margin-top:10px;">@_error</div>
 }
-<div class="pantry-hint">@L.T("pantry.hint")</div>
+<div class="hint">@L.T("pantry.hint")</div>
 
 @if (State.PantryItems.Count == 0 && !_showForm)
 {
-  <div class="pantry-hint">@L.T("pantry.empty")</div>
+  <div class="hint">@L.T("pantry.empty")</div>
 }
 
 @{
@@ -51,22 +53,15 @@
   <div class="recommend-section">
     @if (matches.Count == 0)
     {
-      <div class="pantry-hint">@L.T("pantry.noMatches")</div>
+      <div class="hint">@L.T("pantry.noMatches")</div>
     }
     else
     {
-      <div class="recommend-title">@L.T("pantry.recipeCountFormat", matches.Count)</div>
+      <h2 class="section-title">@L.T("pantry.recipeCountFormat", matches.Count)</h2>
       @foreach (var r in matches)
       {
-        <button type="button" class="recommend-card fridge-card" @onclick="() => Open(r.Name, r.Data)">
-          @if (RecipePhotos.Url(r.Name, r.Data) is string thumb)
-          {
-            <img class="fridge-thumb" src="@thumb" alt="" />
-          }
-          else
-          {
-            <span class="fridge-thumb fridge-thumb-empty" aria-hidden="true">🍽</span>
-          }
+        <button type="button" class="fridge-card" @onclick="() => Open(r.Name, r.Data)">
+          <RecipePhoto Class="fridge-thumb" Name="@r.Name" Data="r.Data" />
           <span class="fridge-card-text">
             <span class="recommend-name">@(r.Data.HouseholdId == null ? L.RecipeName(r.Name) : r.Name)</span>
             <span class="fridge-have">@L.T("pantry.haveListFormat", string.Join(", ", r.Have.Select(h => r.Data.HouseholdId == null ? L.Ingredient(h) : h)))</span>

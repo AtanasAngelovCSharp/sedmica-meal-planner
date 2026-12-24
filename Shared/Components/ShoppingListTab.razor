@@ -4,78 +4,67 @@
 @inject LocalStorageService Storage
 @inject LocalizationService L
 
-<div class="section-eyebrow">@L.T("shopping.title")</div>
+@{
+    var list = State.GenerateShoppingList();
+    var neededCount = list.GroupedByCategory.Values.Sum(v => v.Count);
+    var checkedCount = list.GroupedByCategory.Values.SelectMany(v => v).Count(i => IsChecked(i.DisplayName));
+}
+<div class="page-head">
+  <h1 class="page-title">@L.T("nav.shopping")</h1>
+</div>
 
-<div class="receipt">
-  <div class="receipt-scallop receipt-scallop-top"></div>
-  <div class="receipt-body">
-    @{
-        var list = State.GenerateShoppingList();
-        var neededCount = list.GroupedByCategory.Values.Sum(v => v.Count);
-        var checkedCount = list.GroupedByCategory.Values.SelectMany(v => v).Count(i => IsChecked(i.DisplayName));
-    }
+@if (list.MealCount == 0)
+{
+  <div class="empty-card">
+    @L.T("shopping.emptyLine1")<br>
+    @L.T("shopping.emptyLine2")
+  </div>
+}
+else
+{
+  <div class="shop-progress">
+    @L.TN("shopping.mealsBoughtFormat", list.MealCount, list.MealCount, checkedCount, neededCount)
+    <div class="shop-bar" aria-hidden="true"><i style="width:@(neededCount == 0 ? 0 : checkedCount * 100 / neededCount)%"></i></div>
+  </div>
 
-    @if (list.MealCount == 0)
+  @foreach (var (category, items) in list.GroupedByCategory)
+  {
+    <h2 class="section-title">@L.T($"category.{category}")</h2>
+    @foreach (var ing in items)
     {
-      <div class="receipt-empty">
-        @L.T("shopping.emptyLine1")<br>
-        @L.T("shopping.emptyLine2")
+      var name = ing.DisplayName;
+      <div class="shop-row @(IsChecked(name) ? "is-checked" : "")" role="checkbox" aria-checked="@(IsChecked(name) ? "true" : "false")" tabindex="0"
+           @onclick="() => ToggleChecked(name)" @onkeydown="e => OnRowKeyDown(e, name)">
+        <span class="check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10" /></svg></span>
+        <span class="shop-name">@AppState.Capitalize(ing.FromBuiltInOnly ? L.Ingredient(name) : name)</span>
+        <span class="shop-amount">@string.Join(" + ", ing.Amounts.Select(a => ing.BuiltInAmounts.Contains(a) ? L.Amount(a) : a))</span>
       </div>
     }
-    else
+  }
+
+  @if (list.PantryMatched.Count > 0)
+  {
+    <h2 class="section-title">@L.T("shopping.alreadyHave")</h2>
+    @foreach (var ing in list.PantryMatched)
     {
-      <div class="receipt-title">@L.T("shopping.header")</div>
-      <div class="receipt-sub">@L.TN("shopping.mealsBoughtFormat", list.MealCount, list.MealCount, checkedCount, neededCount)</div>
-
-      @foreach (var (category, items) in list.GroupedByCategory)
-      {
-        <div class="receipt-group">
-          <div class="receipt-cat">@L.T($"category.{category}")</div>
-          @foreach (var ing in items)
-          {
-            var name = ing.DisplayName;
-            <div class="receipt-row @(IsChecked(name) ? "is-checked" : "")" role="checkbox" aria-checked="@IsChecked(name)" tabindex="0"
-                 @onclick="() => ToggleChecked(name)" @onkeydown="e => OnRowKeyDown(e, name)">
-              <span class="check" aria-hidden="true"></span>
-              <span>@AppState.Capitalize(ing.FromBuiltInOnly ? L.Ingredient(name) : name)</span>
-              <span class="dots"></span>
-              <span class="amount">@string.Join(" + ", ing.Amounts.Select(a => ing.BuiltInAmounts.Contains(a) ? L.Amount(a) : a))</span>
-            </div>
-          }
-        </div>
-      }
-
-      @if (list.PantryMatched.Count > 0)
-      {
-        <div class="receipt-divider"></div>
-        <div class="receipt-group">
-          <div class="receipt-cat">@L.T("shopping.alreadyHave")</div>
-          @foreach (var ing in list.PantryMatched)
-          {
-            <div class="receipt-row have-at-home">
-              <span>@AppState.Capitalize(ing.FromBuiltInOnly ? L.Ingredient(ing.DisplayName) : ing.DisplayName)</span>
-              <span class="dots"></span>
-              <span class="amount">—</span>
-            </div>
-          }
-        </div>
-        <div class="receipt-note">@L.TN("shopping.skippedNoteFormat", list.PantryMatched.Count, list.PantryMatched.Count)</div>
-      }
-
-      @if (list.UnmatchedMeals.Count > 0)
-      {
-        <div class="receipt-divider"></div>
-        <div class="receipt-note">@L.T("shopping.noRecipeForFormat", string.Join(", ", list.UnmatchedMeals))</div>
-      }
+      <div class="shop-row have-at-home">
+        <span class="shop-name">@AppState.Capitalize(ing.FromBuiltInOnly ? L.Ingredient(ing.DisplayName) : ing.DisplayName)</span>
+      </div>
     }
-  </div>
-  <div class="receipt-scallop receipt-scallop-bottom"></div>
-</div>
+    <div class="hint">@L.TN("shopping.skippedNoteFormat", list.PantryMatched.Count, list.PantryMatched.Count)</div>
+  }
+
+  @if (list.UnmatchedMeals.Count > 0)
+  {
+    <div class="hint">@L.T("shopping.noRecipeForFormat", string.Join(", ", list.UnmatchedMeals))</div>
+  }
+}
 
 @code {
     [Parameter] public AppState State { get; set; } = default!;
 
     private HashSet<string> _checked = new();
+
 
     protected override async Task OnInitializedAsync()
     {

@@ -1,0 +1,19 @@
+@using MealApp.Models
+@using MealApp.Services
+
+@* A recipe's photo, or a plate symbol when it has none. *@
+@if (RecipePhotos.Url(Name, Data) is string photo)
+{
+  <img class="@Class" src="@photo" alt="" loading="@(Lazy ? "lazy" : "eager")" />
+}
+else
+{
+  <span class="@Class photo-empty" aria-hidden="true">🍽</span>
+}
+
+@code {
+    [Parameter] public string Name { get; set; } = "";
+    [Parameter] public RecipeData? Data { get; set; }
+    [Parameter] public string Class { get; set; } = "";
+    [Parameter] public bool Lazy { get; set; }
+}

@@ -13,24 +13,7 @@
       </div>
 
       <div class="macros-modal-body">
-        <div class="macros-modal-total">
-          <div class="macro-stat">
-            <span class="macro-stat-value">@(Total.Calories ?? 0)</span>
-            <span class="macro-stat-label">@L.T("macro.kcal")</span>
-          </div>
-          <div class="macro-stat">
-            <span class="macro-stat-value">@FormatG(Total.ProteinG)</span>
-            <span class="macro-stat-label">@L.T("macro.protein")</span>
-          </div>
-          <div class="macro-stat">
-            <span class="macro-stat-value">@FormatG(Total.CarbsG)</span>
-            <span class="macro-stat-label">@L.T("macro.carbs")</span>
-          </div>
-          <div class="macro-stat">
-            <span class="macro-stat-value">@FormatG(Total.FatG)</span>
-            <span class="macro-stat-label">@L.T("macro.fat")</span>
-          </div>
-        </div>
+        <MacroRow Value="Total" />
 
         @if (Items.Count == 0)
         {

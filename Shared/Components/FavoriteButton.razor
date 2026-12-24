@@ -1,0 +1,13 @@
+@using MealApp.Services
+@inject LocalizationService L
+@inject AppState State
+
+<button type="button" class="favorite-star @(On ? "active" : "")" aria-label="@L.T("recipebook.favoriteTitle")" aria-pressed="@(On ? "true" : "false")" @onclick="() => State.ToggleFavoriteAsync(Name)">
+  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z" /></svg>
+</button>
+
+@code {
+    [Parameter] public string Name { get; set; } = "";
+
+    private bool On => State.IsFavorite(Name);
+}

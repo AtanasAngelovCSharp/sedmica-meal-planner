@@ -6,10 +6,10 @@
   <div class="detail-backdrop" @onclick="Close" @onkeydown="OnKeyDown">
     <div class="detail-page credits-page" role="dialog" aria-modal="true" aria-labelledby="credits-title" @ref="_panelRef" tabindex="-1" @onclick:stopPropagation="true">
       <div class="detail-body">
-        <div class="detail-close-row">
+        <div class="detail-head">
+          <div class="detail-title" id="credits-title">@L.T("credits.title")</div>
           <button class="modal-close" aria-label="@L.T("common.close")" @onclick="Close">✕</button>
         </div>
-        <div class="detail-title" id="credits-title">@L.T("credits.title")</div>
         <p class="credits-intro">@L.T("credits.intro")</p>
 
         @foreach (var (recipe, file, credit) in RecipePhotos.BuiltIn)

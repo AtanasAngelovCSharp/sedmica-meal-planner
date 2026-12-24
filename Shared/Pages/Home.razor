@@ -59,14 +59,21 @@ else
         <BrandMark />
         <span class="brand-name">@(L.T("brand.name").TrimEnd('.'))<span class="accent-dot">.</span></span>
       </div>
-      <div class="week-nav">
-        <button class="week-btn" aria-label="@L.T("week.prev")" @onclick="PreviousWeek">‹</button>
-        <span class="week-label" aria-live="polite">@State.WeekLabel</span>
-        <button class="week-btn" aria-label="@L.T("week.next")" @onclick="NextWeek">›</button>
-      </div>
+      @if (ActiveTab is "tab-meal" or "tab-shopping")
+      {
+        <div class="week-nav">
+          <button class="week-btn" aria-label="@L.T("week.prev")" @onclick="PreviousWeek">‹</button>
+          <span class="week-label" aria-live="polite">@State.WeekLabel</span>
+          <button class="week-btn" aria-label="@L.T("week.next")" @onclick="NextWeek">›</button>
+        </div>
+      }
     </header>
 
-    <div class="data-source-bar @BadgeClass" aria-live="polite">@State.DataSourceMessage</div>
+    @* Quiet while everything works; speaks up while loading or offline. *@
+    @if (State.DataSource != DataSourceState.Supabase && State.DataSourceMessage.Length > 0)
+    {
+      <div class="data-source-bar @(State.DataSource == DataSourceState.Error ? "is-error" : "")" role="status">@State.DataSourceMessage</div>
+    }
 
     <main class="tab-content">
 
@@ -99,6 +106,7 @@ else
 
     </main>
 
+    <div class="nav-fade"></div>
     <nav class="bottom-nav">
       <button class="nav-btn @(ActiveTab == "tab-meal" ? "active" : "")" @onclick='() => SetTab("tab-meal")'>
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M3 10H21" stroke="currentColor" stroke-width="1.8"/><path d="M8 3V7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M16 3V7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -140,13 +148,6 @@ else
     private bool _langInitialized;
     private bool _authRestored;
     private bool _passwordRecovery;
-
-    private string BadgeClass => State.DataSource switch
-    {
-        DataSourceState.Supabase => "is-supabase",
-        DataSourceState.Error => "is-error",
-        _ => "",
-    };
 
     protected override async Task OnInitializedAsync()
     {
@@ -242,7 +243,11 @@ else
         if (_authRestored && Auth.IsLoggedIn) await State.RefreshAsync();
     }
 
-    private void SetTab(string tab) => ActiveTab = tab;
+    private async Task SetTab(string tab)
+    {
+        ActiveTab = tab;
+        await JS.InvokeVoidAsync("mealAppInterop.scrollToTop");
+    }
 
     private async Task PreviousWeek() => await State.GoToPreviousWeekAsync();
     private async Task NextWeek() => await State.GoToNextWeekAsync();

@@ -1,96 +1,129 @@
 @using MealApp.Services
+@using MealApp.Models
 @inject LocalizationService L
 
-<div class="section-eyebrow">@L.T("mealplan.title")</div>
+<div class="page-head">
+  <h1 class="page-title">@L.T("mealplan.title")</h1>
+</div>
 
-<button class="macros-summary" @onclick="() => _macrosOpen = true">
-  <div class="macro-stat">
-    <span class="macro-stat-value">@(State.WeeklyMacros.Calories ?? 0)</span>
-    <span class="macro-stat-label">@L.T("macro.kcal")</span>
-  </div>
-  <div class="macro-stat">
-    <span class="macro-stat-value">@FormatG(State.WeeklyMacros.ProteinG)</span>
-    <span class="macro-stat-label">@L.T("macro.protein")</span>
-  </div>
-  <div class="macro-stat">
-    <span class="macro-stat-value">@FormatG(State.WeeklyMacros.CarbsG)</span>
-    <span class="macro-stat-label">@L.T("macro.carbs")</span>
-  </div>
-  <div class="macro-stat">
-    <span class="macro-stat-value">@FormatG(State.WeeklyMacros.FatG)</span>
-    <span class="macro-stat-label">@L.T("macro.fat")</span>
-  </div>
-</button>
-
-<div class="day-rail">
+<div class="day-strip" role="group" aria-label="@L.T("mealplan.title")">
   @for (var i = 0; i < AppState.Days.Count; i++)
   {
-    var day = AppState.Days[i];
-    var dateLabel = State.DateLabelForDay(i);
-    var dayKey = day.Key;
-    var meals = State.MealPlan.TryGetValue(dayKey, out var m) ? m : new List<string>();
-
-    <div class="day-card">
-      <div class="day-card-header">
-        <span class="day-name">@L.T($"day.{day.Label}")</span>
-        <span class="day-date">@dateLabel</span>
-      </div>
-
-      @for (var mi = 0; mi < meals.Count; mi++)
+    var index = i;
+    var name = L.T($"day.{AppState.Days[i].Label}");
+    <button type="button" class="day-pick @(index == _day ? "active" : "")" aria-pressed="@(index == _day ? "true" : "false")"
+            aria-label="@name, @State.DateLabelForDay(index)" @onclick="() => _day = index">
+      @ShortDay(name)<b>@State.CurrentWeekStart.AddDays(index).Day</b>
+      @if (MealsOn(index).Count > 0)
       {
-        var idx = mi;
-        var mealName = meals[mi];
-        State.RecipesDb.TryGetValue(mealName, out var recipe);
-        <div class="meal-row">
-          @if (RecipePhotos.Url(mealName, recipe) is string photo)
-          {
-            <img class="meal-row-thumb" src="@photo" alt="" />
-          }
-          else
-          {
-            <div class="meal-row-thumb-placeholder" aria-hidden="true">🍽</div>
-          }
-          <div class="meal-row-main">
-            <span class="meal-row-name">@(recipe != null && recipe.HouseholdId == null ? L.RecipeName(mealName) : mealName)</span>
-            @if (recipe?.Macros?.Calories is int kcal)
-            {
-              <span class="meal-row-kcal">@kcal @L.T("macro.kcal")</span>
-            }
-          </div>
-          <div class="meal-row-actions">
-            <button class="meal-remove" aria-label="@L.T("mealplan.removeMealAria")" @onclick="() => RemoveMeal(dayKey, idx)">✕</button>
-          </div>
-        </div>
+        <span class="day-dot"></span>
       }
-
-      <button class="add-meal-row add-meal-picker-btn" @onclick="() => OpenPicker(dayKey)">
-        <span class="add-meal-picker-icon" aria-hidden="true">📖</span>
-        <span>@L.T("mealplan.pickFromBook")</span>
-      </button>
-    </div>
+    </button>
   }
 </div>
 
-<RecipePickerModal Show="_pickerOpen" ShowChanged="v => _pickerOpen = v" Recipes="State.AvailableRecipes" OnPick="PickFromRecipeBook" />
+@{
+    var meals = MealsOn(_day);
+}
+<div class="day-meals">
+  @for (var mi = 0; mi < meals.Count; mi++)
+  {
+    var idx = mi;
+    var mealName = meals[mi];
+    State.RecipesDb.TryGetValue(mealName, out var recipe);
+    var shownName = recipe != null && recipe.HouseholdId == null ? L.RecipeName(mealName) : mealName;
+    var kcal = recipe?.Macros?.Calories;
+    @if (idx == 0)
+    {
+      <div class="meal-hero" @key="@($"{_day}-{idx}")">
+        <button type="button" class="meal-open" disabled="@(recipe == null)" @onclick="() => Open(mealName, recipe)">
+          <RecipePhoto Class="meal-hero-photo" Name="@mealName" Data="recipe" />
+          <span class="meal-hero-label">
+            <strong>@shownName</strong>
+            @if (kcal != null)
+            {
+              <span class="meal-kcal">@kcal @L.T("macro.kcal")</span>
+            }
+          </span>
+        </button>
+        <button type="button" class="meal-remove" aria-label="@L.T("mealplan.removeMealAria"): @shownName" @onclick="() => RemoveMeal(idx)">✕</button>
+      </div>
+    }
+    else
+    {
+      <div class="meal-row" @key="@($"{_day}-{idx}")">
+        <button type="button" class="meal-open" disabled="@(recipe == null)" @onclick="() => Open(mealName, recipe)">
+          <RecipePhoto Class="meal-row-thumb" Name="@mealName" Data="recipe" />
+          <span class="meal-row-name">@shownName</span>
+          @if (kcal != null)
+          {
+            <span class="meal-kcal">@kcal @L.T("macro.kcal")</span>
+          }
+        </button>
+        <button type="button" class="meal-remove" aria-label="@L.T("mealplan.removeMealAria"): @shownName" @onclick="() => RemoveMeal(idx)">✕</button>
+      </div>
+    }
+  }
+  <button type="button" class="add-meal-btn @(meals.Count == 0 ? "auth-btn-primary" : "btn-soft")" @onclick="() => _pickerOpen = true">+ @L.T("mealplan.pickFromBook")</button>
+</div>
+
+@if (meals.Count > 0)
+{
+  <MacroRow Value="DayMacros(meals)" />
+}
+
+<button type="button" class="btn-soft week-total" @onclick="() => _macrosOpen = true">
+  <span>@L.T("macros.title")</span>
+  <span class="meal-kcal">@(State.WeeklyMacros.Calories ?? 0) @L.T("macro.kcal") ›</span>
+</button>
+
+<RecipePickerModal @bind-Show="_pickerOpen" OnPick="PickFromRecipeBook" />
+<RecipeDetailModal @bind-Show="_detailOpen" RecipeName="@_detailName" Data="_detailData" />
 <WeeklyMacrosModal Show="_macrosOpen" ShowChanged="v => _macrosOpen = v" Items="State.WeeklyMealBreakdown" Total="State.WeeklyMacros" />
 
 @code {
     [Parameter] public AppState State { get; set; } = default!;
 
-    private string FormatG(decimal? value) => $"{(value ?? 0):0}{L.T("unit.grams")}";
-
-    private async Task RemoveMeal(string dayKey, int index) => await State.RemoveMealAsync(dayKey, index);
-
+    private int _day;
+    private DateTime _today;
     private bool _macrosOpen;
-
     private bool _pickerOpen;
-    private string _pickerDayKey = "";
+    private bool _detailOpen;
+    private string _detailName = "";
+    private RecipeData? _detailData;
 
-    private void OpenPicker(string dayKey)
+    // Starts on today, and moves to the new day if the app stayed open overnight.
+    protected override void OnParametersSet()
     {
-        _pickerDayKey = dayKey;
-        _pickerOpen = true;
+        if (_today == DateTime.Today) return;
+        _today = DateTime.Today;
+        _day = ((int)_today.DayOfWeek + 6) % 7;
     }
 
-    private async Task PickFromRecipeBook(string recipeName) => await State.AddMealAsync(_pickerDayKey, recipeName);
+    private List<string> MealsOn(int day) =>
+        State.MealPlan.TryGetValue(AppState.Days[day].Key, out var m) ? m : new List<string>();
+
+    // German uses two letters (Mo, Di); three read well in the other languages.
+    private string ShortDay(string name) => name[..Math.Min(name.Length, L.CurrentLanguage == "de" ? 2 : 3)];
+
+    private Macros DayMacros(List<string> meals)
+    {
+        var total = new Macros();
+        foreach (var meal in meals)
+        {
+            if (State.RecipesDb.TryGetValue(meal, out var r) && r.Macros != null) total += r.Macros;
+        }
+        return total;
+    }
+
+    private void Open(string name, RecipeData? data)
+    {
+        _detailName = name;
+        _detailData = data;
+        _detailOpen = data != null;
+    }
+
+    private async Task RemoveMeal(int index) => await State.RemoveMealAsync(AppState.Days[_day].Key, index);
+
+    private async Task PickFromRecipeBook(string recipeName) => await State.AddMealAsync(AppState.Days[_day].Key, recipeName);
 }

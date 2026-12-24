@@ -1,30 +1,50 @@
 @using MealApp.Models
 @using MealApp.Services
 @inject LocalizationService L
+@inject AppState State
 
 @if (Show)
 {
-  <div class="modal-backdrop" @onclick="Close" @onkeydown="OnBackdropKeyDown">
-    <div class="book-viewer" role="dialog" aria-modal="true" aria-label="@L.T("recipebook.title")" @ref="_panelRef" tabindex="-1" @onclick:stopPropagation="true">
-      <BookViewer Recipes="Recipes" Title="@L.T("recipebook.title")"
-                  EmptyText="@L.T("recipebook.pickerEmpty")"
-                  ShowClose="true" OnClose="Close">
-        <Actions Context="item">
-          <button class="book-choose-btn" @onclick="() => Pick(item.Name)">@L.T("recipebook.chooseThis")</button>
-        </Actions>
-      </BookViewer>
+  <div class="detail-backdrop" @onclick="Close" @onkeydown="OnBackdropKeyDown">
+    <div class="picker-page" role="dialog" aria-modal="true" aria-labelledby="picker-title" @ref="_panelRef" tabindex="-1" @onclick:stopPropagation="true">
+      <div class="page-head">
+        <h1 class="page-title" id="picker-title">@L.T("nav.recipes")</h1>
+        <button type="button" class="modal-close" aria-label="@L.T("common.close")" @onclick="Close">✕</button>
+      </div>
+      @if (State.AvailableRecipes.Count == 0)
+      {
+        <div class="recipe-empty">@L.T("recipebook.pickerEmpty")</div>
+      }
+      else
+      {
+        <RecipeGrid OnOpen="Preview" />
+      }
     </div>
   </div>
 }
 
+<RecipeDetailModal @bind-Show="_detailOpen" RecipeName="@_detailName" Data="_detailData">
+  <Footer>
+    <button type="button" class="book-choose-btn" @onclick="Pick">@L.T("recipebook.chooseThis")</button>
+  </Footer>
+</RecipeDetailModal>
+
 @code {
     [Parameter] public bool Show { get; set; }
     [Parameter] public EventCallback<bool> ShowChanged { get; set; }
-    [Parameter] public List<(string Name, RecipeData Data)> Recipes { get; set; } = new();
     [Parameter] public EventCallback<string> OnPick { get; set; }
 
     private ElementReference _panelRef;
     private bool _wasShown;
+    private bool _detailOpen;
+    private string _detailName = "";
+    private RecipeData? _detailData;
+
+    private void Preview(string name)
+    {
+        _detailName = name;
+        _detailOpen = State.RecipesDb.TryGetValue(name, out _detailData);
+    }
 
     private async Task Close() => await ShowChanged.InvokeAsync(false);
 
@@ -39,9 +59,10 @@
         _wasShown = Show;
     }
 
-    private async Task Pick(string name)
+    private async Task Pick()
     {
-        await OnPick.InvokeAsync(name);
+        _detailOpen = false;
         await ShowChanged.InvokeAsync(false);
+        await OnPick.InvokeAsync(_detailName);
     }
 }

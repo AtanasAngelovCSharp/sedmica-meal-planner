@@ -3,7 +3,9 @@
 @inject LocalizationService L
 @inject SupabaseRestClient Supabase
 
-<div class="section-eyebrow">@L.T("profile.title")</div>
+<div class="page-head">
+  <h1 class="page-title">@L.T("nav.profile")</h1>
+</div>
 
 <div class="profile-card">
   <div class="profile-label">@L.T("profile.email")</div>
@@ -37,17 +39,21 @@
 {
   <div class="auth-error">@_leaveError</div>
 }
-<button class="pantry-form-cancel" style="width:100%; margin-bottom:8px;" @onclick="() => _confirmLeave = true">@L.T("profile.leaveHousehold")</button>
+<div class="profile-links">
+  <a class="auth-btn-link" href="_content/MealApp.Shared/privacy.html" target="_blank" rel="noopener">@L.T("profile.privacyPolicy")</a>
+  <button class="auth-btn-link" @onclick="() => _showCredits = true">@L.T("profile.photoCredits")</button>
+</div>
+<div class="profile-buttons">
+  <button class="btn-soft" @onclick="() => _confirmLeave = true">@L.T("profile.leaveHousehold")</button>
+  <button class="logout-btn" @onclick="Logout">@L.T("common.logout")</button>
+</div>
 <ConfirmDialog Show="_confirmLeave"
                Title="@L.T("confirm.leaveTitle")"
                Message="@L.T("confirm.leaveInfo")"
                ConfirmText="@L.T("profile.leaveHousehold")"
                OnConfirm="Leave"
                OnCancel="() => _confirmLeave = false" />
-<a class="auth-btn-link" style="text-align:center; display:block; margin-bottom:8px;" href="_content/MealApp.Shared/privacy.html" target="_blank" rel="noopener">@L.T("profile.privacyPolicy")</a>
-<button class="auth-btn-link" style="text-align:center; display:block; width:100%; margin-bottom:8px;" @onclick="() => _showCredits = true">@L.T("profile.photoCredits")</button>
 <PhotoCreditsModal @bind-Show="_showCredits" />
-<button class="logout-btn" @onclick="Logout">@L.T("common.logout")</button>
 
 @if (!_confirmDelete)
 {
@@ -65,7 +71,7 @@ else
     <button class="delete-account-confirm" disabled="@_deleting" @onclick="DeleteAccount">
       @(_deleting ? L.T("common.moment") : L.T("profile.deleteAccountConfirm"))
     </button>
-    <button class="pantry-form-cancel" style="width:100%; margin-top:8px;" disabled="@_deleting" @onclick="CancelDelete">@L.T("common.cancel")</button>
+    <button class="pantry-form-cancel full-width" disabled="@_deleting" @onclick="CancelDelete">@L.T("common.cancel")</button>
   </div>
 }
 

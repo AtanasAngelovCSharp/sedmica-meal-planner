@@ -36,5 +36,6 @@ window.mealAppInterop = {
     });
   },
   prefersReducedMotion: () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  scrollToTop: () => window.scrollTo(0, 0),
   scrollToId: (id) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }),
 };

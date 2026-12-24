@@ -1,0 +1,16 @@
+@using MealApp.Models
+@using MealApp.Services
+@inject LocalizationService L
+
+<div class="macro-row">
+  <div class="macro-stat"><span class="macro-stat-value">@(Value.Calories ?? 0)</span><span class="macro-stat-label">@L.T("macro.kcal")</span></div>
+  <div class="macro-stat"><span class="macro-stat-value">@FormatG(Value.ProteinG)</span><span class="macro-stat-label">@L.T("macro.protein")</span></div>
+  <div class="macro-stat"><span class="macro-stat-value">@FormatG(Value.CarbsG)</span><span class="macro-stat-label">@L.T("macro.carbs")</span></div>
+  <div class="macro-stat"><span class="macro-stat-value">@FormatG(Value.FatG)</span><span class="macro-stat-label">@L.T("macro.fat")</span></div>
+</div>
+
+@code {
+    [Parameter] public Macros Value { get; set; } = new();
+
+    private string FormatG(decimal? value) => $"{(value ?? 0):0}{L.T("unit.grams")}";
+}

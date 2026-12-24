@@ -1,15 +1,15 @@
 @using MealApp.Services
 @inject LocalizationService L
 
-<div class="section-eyebrow">@L.T("prices.title")</div>
+<div class="section-title">@L.T("prices.title")</div>
 
 @if (State.PricesLoading)
 {
-  <div class="receipt-empty">@L.T("prices.loading")</div>
+  <div class="empty-card">@L.T("prices.loading")</div>
 }
 else if (State.Promotions.Count == 0)
 {
-  <div class="receipt-empty">
+  <div class="empty-card">
     @L.T("prices.emptyLine1")<br>
     @L.T("prices.emptyLine2")
   </div>

@@ -5,49 +5,21 @@
 @inject SupabaseRestClient Supabase
 @inject LocalizationService L
 
-<div class="section-eyebrow">@L.T("recipebook.title")</div>
-
-<div class="favorites-shelf">
-  <div class="favorites-shelf-title">@L.T("recipebook.favorites")</div>
-  @{ var favorites = State.FavoriteRecipes; }
-  @if (favorites.Count == 0)
+<div class="page-head">
+  <h1 class="page-title">@L.T("nav.recipes")</h1>
+  @if (!_showForm)
   {
-    <div class="favorites-shelf-empty">@L.T("recipebook.favoritesEmpty")</div>
-  }
-  else
-  {
-    <div class="favorites-shelf-row">
-      @foreach (var (name, data) in favorites)
-      {
-        var n = name;
-        <button class="favorite-tile" @onclick="() => OpenDetail(n)">
-          @if (RecipePhotos.Url(n, data) is string photo)
-          {
-            <img class="favorite-tile-photo" src="@photo" alt="" />
-          }
-          else
-          {
-            <div class="favorite-tile-photo-placeholder" aria-hidden="true">🍽</div>
-          }
-          <div class="favorite-tile-name">@(data.HouseholdId == null ? L.RecipeName(n) : n)</div>
-        </button>
-      }
-    </div>
+    <button class="copy-btn new-recipe-btn" @onclick="StartNew">@L.T("recipebook.newRecipe")</button>
   }
 </div>
 
-@if (!_showForm)
-{
-  <button class="auth-btn-primary" style="margin-bottom:16px;" @onclick="StartNew">@L.T("recipebook.newRecipe")</button>
-}
-
-<div class="import-code-row" style="display:flex; gap:8px; margin-bottom:16px;">
-  <input class="auth-input" style="text-transform:uppercase" aria-label="@L.T("recipebook.importCodePlaceholder")" placeholder="@L.T("recipebook.importCodePlaceholder")" @bind="_importCode" @bind:event="oninput" @onkeydown="OnImportKeyDown" />
+<div class="import-code-row">
+  <input class="auth-input" aria-label="@L.T("recipebook.importCodePlaceholder")" placeholder="@L.T("recipebook.importCodePlaceholder")" @bind="_importCode" @bind:event="oninput" @onkeydown="OnImportKeyDown" />
   <button class="copy-btn" @onclick="ImportRecipe">@L.T("common.add")</button>
 </div>
 @if (_importMessage != null)
 {
-  <div class="@(_importOk ? "auth-info" : "auth-error")" style="margin-bottom:16px;">@_importMessage</div>
+  <div class="@(_importOk ? "auth-info" : "auth-error")">@_importMessage</div>
 }
 
 @if (_showForm)
@@ -135,9 +107,9 @@
 
 @if (_shareCode != null)
 {
-  <div class="share-banner">
+  <div class="share-banner" id="recipe-share">
     <span>@L.T("recipebook.shareCodeLabelFormat", _shareRecipeName ?? "") <span class="code">@_shareCode</span></span>
-    <div style="display:flex; gap:8px; align-items:center;">
+    <div class="share-banner-actions">
       <button class="copy-btn" @onclick="CopyShareCode">@L.T("common.copy")</button>
       <button class="close-x" aria-label="@L.T("common.close")" @onclick="() => _shareCode = null">✕</button>
     </div>
@@ -145,75 +117,14 @@
 }
 else if (_shareError != null)
 {
-  <div class="auth-error">@_shareError</div>
+  <div class="auth-error" id="recipe-share">@_shareError</div>
 }
 
-<div class="section-eyebrow" style="margin-top:6px;">@L.T("recipebook.myBook")</div>
-
-<div class="recipe-filter-row" role="group" aria-label="@L.T("recipebook.categoryLabel")">
-  <button type="button" class="recipe-filter-chip @(_filter == null ? "active" : "")" @onclick="() => SetFilter(null)">@L.T("recipebook.filterAll")</button>
-  @foreach (var c in AppState.RecipeCategories)
-  {
-    var cat = c;
-    <button type="button" class="recipe-filter-chip @(_filter == cat ? "active" : "")" @onclick="() => SetFilter(cat)">@L.T(cat == "sauce" ? "category.sauceShort" : "category." + cat)</button>
-  }
-</div>
-<input class="auth-input recipe-search" type="search" aria-label="@L.T("recipebook.searchPlaceholder")" placeholder="@L.T("recipebook.searchPlaceholder")" @bind="_search" @bind:event="oninput" @bind:after="OnSearchChanged" />
-
-@{ var shown = ShownRecipes(); }
-<div class="book-viewer book-viewer-inline">
-  @if (_view == "book")
-  {
-    <BookViewer @key="_bookKey" Recipes="shown" Title="@L.T("recipebook.myBook")" InitialIndex="_jumpIndex"
-                EmptyText="@L.T("recipebook.filterEmpty")">
-      <HeaderActions>
-        <button type="button" class="view-toggle" aria-label="@L.T("recipebook.viewToggleAria")" @onclick='() => SetView("list")'>☰ @L.T("recipebook.viewList")</button>
-      </HeaderActions>
-      <Actions Context="item">
-        <button class="favorite-star @(State.IsFavorite(item.Name) ? "active" : "")" aria-label="@L.T("recipebook.favoriteTitle")" @onclick="() => State.ToggleFavoriteAsync(item.Name)">★</button>
-        @if (State.IsOwnRecipe(item.Data))
-        {
-          <button class="recipe-edit-btn" aria-label="@L.T("recipebook.edit")" title="@L.T("recipebook.edit")" @onclick="() => StartEdit(item.Name)">✎</button>
-          <button class="recipe-share-btn" aria-label="@L.T("recipebook.shareTitle")" @onclick="() => ShareRecipe(item.Name)">⇪</button>
-          <button class="meal-remove" aria-label="@L.T("common.delete")" @onclick="() => AskDelete(item.Name)">✕</button>
-        }
-      </Actions>
-    </BookViewer>
-  }
-  else
-  {
-    <div class="book-viewer-header">
-      <span class="book-viewer-title">@L.T("recipebook.myBook")</span>
-      <span class="book-viewer-page-count">@shown.Count</span>
-      <button type="button" class="view-toggle" aria-label="@L.T("recipebook.viewToggleAria")" @onclick='() => SetView("book")'>📖 @L.T("recipebook.viewBook")</button>
-    </div>
-    @if (shown.Count == 0)
-    {
-      <div class="recipe-empty">@L.T("recipebook.filterEmpty")</div>
-    }
-    else
-    {
-      <div class="recipe-list-grid">
-        @for (var i = 0; i < shown.Count; i++)
-        {
-          var idx = i;
-          var (name, data) = shown[i];
-          <button type="button" class="recipe-list-tile" @onclick="() => OpenInBook(idx)">
-            @if (RecipePhotos.Url(name, data) is string photo)
-            {
-              <img class="recipe-list-photo" src="@photo" alt="" loading="lazy" />
-            }
-            else
-            {
-              <span class="recipe-list-photo recipe-list-photo-empty" aria-hidden="true">🍽</span>
-            }
-            <span class="recipe-list-name">@ShownName(name, data)</span>
-          </button>
-        }
-      </div>
-    }
-  }
-</div>
+<RecipeGrid OnOpen="OpenDetail" Custom="@(_view == "book" ? BookView : null)">
+  <Head>
+    <button type="button" class="view-toggle" aria-label="@L.T("recipebook.viewToggleAria")" @onclick='() => _view = _view == "book" ? "list" : "book"'>@(_view == "book" ? "☰ " + L.T("recipebook.viewList") : "📖 " + L.T("recipebook.viewBook"))</button>
+  </Head>
+</RecipeGrid>
 
 @if (_pendingDelete != null)
 {
@@ -226,12 +137,13 @@ else if (_shareError != null)
         <div class="auth-error">@_deleteError</div>
       }
       <button class="delete-account-confirm" disabled="@_deleting" @onclick="ConfirmDelete">@(_deleting ? L.T("common.moment") : L.T("common.delete"))</button>
-      <button class="pantry-form-cancel" style="width:100%; margin-top:8px;" disabled="@_deleting" @onclick="CancelDelete">@L.T("common.cancel")</button>
+      <button class="pantry-form-cancel full-width" disabled="@_deleting" @onclick="CancelDelete">@L.T("common.cancel")</button>
     </div>
   </div>
 }
 
-<RecipeDetailModal Show="_detailOpen" ShowChanged="v => _detailOpen = v" RecipeName="@_detailRecipeName" Data="_detailData" />
+<RecipeDetailModal Show="_detailOpen" ShowChanged="v => _detailOpen = v" RecipeName="@_detailRecipeName" Data="_detailData"
+                   Actions="@(_detailData != null && State.IsOwnRecipe(_detailData) ? OwnActions(_detailRecipeName) : null)" />
 
 @code {
     [Parameter] public AppState State { get; set; } = default!;
@@ -261,11 +173,26 @@ else if (_shareError != null)
     private string? _editingName;
     private string _category = "";
 
-    private string _view = "book";
-    private string? _filter;
-    private string _search = "";
-    private int _bookKey;
-    private int _jumpIndex;
+    private string _view = "list";
+
+    // The two-page book with the page turn, instead of the photo tiles.
+    private RenderFragment<(List<(string Name, RecipeData Data)> Recipes, int Version)> BookView => shown =>
+        @<BookViewer @key="shown.Version" Recipes="shown.Recipes" Title="@L.T("recipebook.myBook")" EmptyText="@L.T("recipebook.filterEmpty")">
+          <Actions Context="item">
+            <FavoriteButton Name="@item.Name" />
+            @if (State.IsOwnRecipe(item.Data))
+            {
+              @OwnActions(item.Name)
+            }
+          </Actions>
+        </BookViewer>;
+
+    private RenderFragment OwnActions(string name) =>
+        @<text>
+          <button type="button" class="recipe-edit-btn" aria-label="@L.T("recipebook.edit")" title="@L.T("recipebook.edit")" @onclick="() => StartEdit(name)">✎</button>
+          <button type="button" class="recipe-share-btn" aria-label="@L.T("recipebook.shareTitle")" title="@L.T("recipebook.shareTitle")" @onclick="() => ShareRecipe(name)">⇪</button>
+          <button type="button" class="recipe-delete-btn" aria-label="@L.T("common.delete")" title="@L.T("common.delete")" @onclick="() => AskDelete(name)">✕</button>
+        </text>;
 
     private bool _detailOpen;
     private string _detailRecipeName = "";
@@ -284,49 +211,6 @@ else if (_shareError != null)
         if (e.Key == "Enter") AddIngredient();
     }
 
-    // Only built-in library recipes get a display translation.
-    private string ShownName(string name, RecipeData data) =>
-        data.HouseholdId == null ? L.RecipeName(name) : name;
-
-    private List<(string Name, RecipeData Data)> ShownRecipes()
-    {
-        var q = _search.Trim();
-        return State.AvailableRecipes
-            .Where(r => _filter == null || r.Data.Category == _filter)
-            .Where(r => q.Length == 0
-                || ShownName(r.Name, r.Data).Contains(q, StringComparison.CurrentCultureIgnoreCase)
-                || r.Name.Contains(q, StringComparison.CurrentCultureIgnoreCase))
-            .OrderBy(r => ShownName(r.Name, r.Data), StringComparer.CurrentCulture)
-            .ToList();
-    }
-
-    private void SetFilter(string? category)
-    {
-        _filter = category;
-        _jumpIndex = 0;
-        _bookKey++;
-    }
-
-    private void OnSearchChanged()
-    {
-        _jumpIndex = 0;
-        _bookKey++;
-    }
-
-    private void SetView(string view)
-    {
-        _view = view;
-        _jumpIndex = 0;
-        _bookKey++;
-    }
-
-    private void OpenInBook(int index)
-    {
-        _jumpIndex = index;
-        _view = "book";
-        _bookKey++;
-    }
-
     private void StartNew()
     {
         Cancel();
@@ -336,6 +220,7 @@ else if (_shareError != null)
     private async Task StartEdit(string recipeName)
     {
         if (!State.RecipesDb.TryGetValue(recipeName, out var d)) return;
+        _detailOpen = false;
         Cancel();
         _editingName = recipeName;
         _name = recipeName;
@@ -425,16 +310,23 @@ else if (_shareError != null)
 
     private async Task ShareRecipe(string recipeName)
     {
+        _detailOpen = false;
         var (code, error) = await State.ShareRecipeAsync(recipeName);
         if (error != null)
         {
             _shareCode = null;
             _shareError = error;
-            return;
         }
-        _shareError = null;
-        _shareCode = code;
-        _shareRecipeName = recipeName;
+        else
+        {
+            _shareError = null;
+            _shareCode = code;
+            _shareRecipeName = recipeName;
+        }
+        // The code appears above the recipes, often off screen.
+        StateHasChanged();
+        await Task.Yield();
+        await JS.InvokeVoidAsync("mealAppInterop.scrollToId", "recipe-share");
     }
 
     private async Task CopyShareCode()
@@ -450,6 +342,7 @@ else if (_shareError != null)
 
     private void AskDelete(string recipeName)
     {
+        _detailOpen = false;
         _pendingDelete = recipeName;
         _deleteError = null;
     }

@@ -75,7 +75,7 @@ h1:focus {
         position: sticky;
         top: 0;
         height: env(safe-area-inset-top);
-        background-color: #1B4332; /* --forest, same as the Supabase banner */
+        background-color: #FFFFFF; /* same as the page */
         width: 100%;
         z-index: 1;
     }
@@ -86,7 +86,8 @@ h1:focus {
 }
 
 /* iOS: hide the bottom tab bar while typing (see the script in index.html) */
-body.keyboard-open .bottom-nav {
+body.keyboard-open .bottom-nav,
+body.keyboard-open .nav-fade {
     display: none;
 }
 

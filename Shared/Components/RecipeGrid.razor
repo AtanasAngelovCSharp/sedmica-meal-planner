@@ -1,0 +1,85 @@
+@using MealApp.Models
+@using MealApp.Services
+@inject LocalizationService L
+@inject AppState State
+
+@* Search, category chips and photo tiles. Used by the Recipes tab and by the
+   recipe picker in the menu. *@
+<input class="auth-input" type="search" aria-label="@L.T("recipebook.searchPlaceholder")" placeholder="@L.T("recipebook.searchPlaceholder")" @bind="_search" @bind:event="oninput" @bind:after="() => _version++" />
+<div class="recipe-filter-row" role="group" aria-label="@L.T("recipebook.categoryLabel")">
+  @Chip(null, L.T("recipebook.filterAll"))
+  @Chip(Favorites, L.T("recipebook.favorites"))
+  @foreach (var c in AppState.RecipeCategories)
+  {
+    @Chip(c, L.T(c == "sauce" ? "category.sauceShort" : "category." + c))
+  }
+</div>
+
+@{ var shown = ShownRecipes(); }
+@if (Head != null)
+{
+  <div class="recipe-list-head"><span>@shown.Count</span>@Head</div>
+}
+@if (Custom != null)
+{
+  @Custom((shown, _version))
+}
+else if (shown.Count == 0)
+{
+  <div class="recipe-empty">@(_filter == Favorites && _search.Length == 0 ? L.T("recipebook.favoritesEmpty") : L.T("recipebook.filterEmpty"))</div>
+}
+else
+{
+  <div class="recipe-list-grid">
+    @foreach (var (name, data) in shown)
+    {
+      <button type="button" class="recipe-list-tile" @key="name" @onclick="() => OnOpen.InvokeAsync(name)">
+        <RecipePhoto Class="recipe-list-photo" Name="@name" Data="data" Lazy="true" />
+        <span class="recipe-list-name">@ShownName(name, data)</span>
+        @if (data.Macros?.Calories is int kcal)
+        {
+          <span class="recipe-list-kcal">@kcal @L.T("macro.kcal")</span>
+        }
+      </button>
+    }
+  </div>
+}
+
+@code {
+    private const string Favorites = "favorites";
+
+    [Parameter] public EventCallback<string> OnOpen { get; set; }
+    // Shown next to the recipe count (e.g. the book/list switch).
+    [Parameter] public RenderFragment? Head { get; set; }
+    // Replaces the tiles. Version changes with every new search or filter.
+    [Parameter] public RenderFragment<(List<(string Name, RecipeData Data)> Recipes, int Version)>? Custom { get; set; }
+
+    private string? _filter;
+    private string _search = "";
+    private int _version;
+
+    private RenderFragment Chip(string? value, string label) =>
+        @<button type="button" class="recipe-filter-chip @(_filter == value ? "active" : "")" aria-pressed="@(_filter == value ? "true" : "false")" @onclick="() => SetFilter(value)">@label</button>;
+
+    private void SetFilter(string? value)
+    {
+        _filter = value;
+        _version++;
+    }
+
+    // Only built-in library recipes get a display translation.
+    private string ShownName(string name, RecipeData data) =>
+        data.HouseholdId == null ? L.RecipeName(name) : name;
+
+    private List<(string Name, RecipeData Data)> ShownRecipes()
+    {
+        var q = _search.Trim();
+        return State.AvailableRecipes
+            .Where(r => _filter == null || (_filter == Favorites ? State.IsFavorite(r.Name) : r.Data.Category == _filter))
+            .Where(r => q.Length == 0
+                || ShownName(r.Name, r.Data).Contains(q, StringComparison.CurrentCultureIgnoreCase)
+                || r.Name.Contains(q, StringComparison.CurrentCultureIgnoreCase))
+            .OrderBy(r => ShownName(r.Name, r.Data), StringComparer.CurrentCulture)
+            .ToList();
+    }
+}

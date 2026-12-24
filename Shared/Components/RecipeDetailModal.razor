@@ -6,36 +6,43 @@
 {
   <div class="detail-backdrop" @onclick="Close" @onkeydown="OnBackdropKeyDown">
     <div class="detail-page" role="dialog" aria-modal="true" aria-labelledby="detail-title" @ref="_panelRef" tabindex="-1" @onclick:stopPropagation="true">
-      @if (RecipePhotos.Url(RecipeName, Data) is string photo)
+      <button type="button" class="modal-close detail-back" aria-label="@L.T("common.close")" @onclick="Close">✕</button>
+      @if (RecipePhotos.Url(RecipeName, Data) != null)
       {
         <div class="detail-hero-frame">
-          <img class="detail-hero" src="@photo" alt="" />
+          <RecipePhoto Class="detail-hero" Name="@RecipeName" Data="Data" />
           <PhotoCreditLine RecipeName="@RecipeName" Data="Data" />
         </div>
       }
       else
       {
-        <div class="detail-hero-placeholder" aria-hidden="true">🍽</div>
+        <div class="detail-hero photo-empty" aria-hidden="true">🍽</div>
       }
 
       <div class="detail-body">
-        <div class="detail-close-row">
-          <button class="modal-close" aria-label="@L.T("common.close")" @onclick="Close">✕</button>
+        <div class="detail-head">
+          <div class="detail-title" id="detail-title">@(BuiltIn ? L.RecipeName(RecipeName) : RecipeName)</div>
+          <FavoriteButton Name="@RecipeName" />
         </div>
-
-        <div class="detail-title" id="detail-title">@(BuiltIn ? L.RecipeName(RecipeName) : RecipeName)</div>
         <div class="detail-meta">
           @string.Join(" · ", new[]
           {
               Data.Servings is int s ? L.TN("recipe.servingsFormat", s, s) : null,
               Data.PortionGrams is decimal g ? L.T("recipe.gramsPerServingFormat", g.ToString("0")) : null,
-              Data.Macros?.Calories is int kcal ? $"{kcal} {L.T("macro.kcal")}" : null,
           }.Where(x => x != null))
         </div>
+        @if (Actions != null)
+        {
+          <div class="detail-actions">@Actions</div>
+        }
+        @if (Data.Macros?.Calories != null)
+        {
+          <MacroRow Value="Data.Macros" />
+        }
 
         @if (Data.Ingredients.Count > 0)
         {
-          <div class="detail-section-title">@L.T("recipe.ingredients")</div>
+          <div class="section-title">@L.T("recipe.ingredients")</div>
           @foreach (var ing in Data.Ingredients)
           {
             <div class="detail-ingredient-row">
@@ -47,10 +54,18 @@
 
         @if (!string.IsNullOrEmpty(Data.Instructions))
         {
-          <div class="detail-section-title">@L.T("recipe.instructionsHeading")</div>
+          <div class="section-title">@L.T("recipe.instructionsHeading")</div>
           <div class="detail-instructions">@Data.Instructions</div>
         }
+        @if (Data.Ingredients.Count == 0 && string.IsNullOrEmpty(Data.Instructions))
+        {
+          <div class="hint">@L.T("recipe.emptyDetails")</div>
+        }
       </div>
+      @if (Footer != null)
+      {
+        <div class="detail-foot">@Footer</div>
+      }
     </div>
   </div>
 }
@@ -60,6 +75,10 @@
     [Parameter] public EventCallback<bool> ShowChanged { get; set; }
     [Parameter] public string RecipeName { get; set; } = "";
     [Parameter] public RecipeData? Data { get; set; }
+    // Extra buttons under the title (edit, share, delete).
+    [Parameter] public RenderFragment? Actions { get; set; }
+    // Stays visible at the bottom (e.g. "Choose this recipe").
+    [Parameter] public RenderFragment? Footer { get; set; }
 
     // Only built-in library recipes get a display translation.
     private bool BuiltIn => Data?.HouseholdId == null;
